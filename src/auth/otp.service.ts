@@ -31,7 +31,6 @@ export class OtpService {
   const recent=await this.repo.findOne({where:{userId,purpose:changePurpose,createdAt:MoreThan(new Date(Date.now()-this.resend))},order:{createdAt:'DESC'}});
   if(recent) throw new HttpException('انتظر دقيقة قبل طلب رمز جديد.', HttpStatus.TOO_MANY_REQUESTS);
   await this.repo.createQueryBuilder().update(AuthOtp).set({consumedAt:new Date()}).where('userId = :userId AND purpose = :purpose AND "consumedAt" IS NULL',{userId,purpose:changePurpose}).execute();
-  await this.repo.createQueryBuilder().update(AuthOtp).set({consumedAt:new Date()}).where('userId = :userId AND purpose = :purpose AND "consumedAt" IS NULL',{userId:user.id,purpose}).execute();
   const code=String(randomInt(0,1000000)).padStart(6,'0');
   const row=this.repo.create({userId,target:value,purpose:changePurpose,codeHash:await bcrypt.hash(code,10),expiresAt:new Date(Date.now()+this.ttl),consumedAt:null,attempts:0});
   await this.repo.save(row);

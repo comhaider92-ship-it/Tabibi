@@ -16,7 +16,7 @@ const services=[
  {title:'الصيدليات',query:'صيدلية',icon:'💊'},
 ];
 
-export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onAdTarget}:{onSearch:(kind:'doctors'|'facilities',q:string)=>void;onBookings:()=>void;onProfile:()=>void;onHealthFile:()=>void;onAdTarget:(ad:any)=>void}){
+export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onNotifications,onAdTarget}:{onSearch:(kind:'doctors'|'facilities',q:string)=>void;onBookings:()=>void;onProfile:()=>void;onHealthFile:()=>void;onNotifications:()=>void;onAdTarget:(ad:any)=>void}){
  const [q,setQ]=useState('');
  const [cats,setCats]=useState<{doctors:{code:string;name:string}[];diagnostics:{code:string;name:string}[]}|null>(null);
  const [busy,setBusy]=useState(true);
@@ -38,7 +38,7 @@ export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onAdTarge
   }catch{Alert.alert('تعذر فتح الإعلان','تحقق من اتصال الإنترنت أو رابط الإعلان.');}
  };
 
- return <Screen>
+ const footer=<View style={{flexDirection:'row',justifyContent:'space-around',alignItems:'center'}}>{[{label:'الرئيسية',icon:'⌂',active:true,action:()=>{}},{label:'المواعيد',icon:'▣',action:onBookings},{label:'الإشعارات',icon:'♧',action:onNotifications},{label:'حسابي',icon:'◉',action:onProfile},{label:'المزيد',icon:'⋯',action:onHealthFile}].map(item=><Pressable key={item.label} accessibilityRole="button" accessibilityLabel={item.label} onPress={item.action} style={{flex:1,alignItems:'center',paddingVertical:5}}><Text style={{fontSize:19,color:item.active?'#59658F':'#778196',fontWeight:'800'}}>{item.icon}</Text><Text style={{fontSize:10,color:item.active?'#59658F':'#778196',fontWeight:item.active?'900':'600',marginTop:3}}>{item.label}</Text></Pressable>)}</View>;\n\n return <Screen footer={footer}>
   <View style={{backgroundColor:'#29344E',borderRadius:22,padding:18,marginBottom:16}}>
    <Text style={{color:'#FFFFFF',fontSize:25,fontWeight:'900',textAlign:'right'}}>طبيبي ✚</Text>
    <Text style={{color:'#E3E6EF',fontSize:14,textAlign:'right',marginTop:6,lineHeight:22}}>رعايتك الصحية أقرب وأسهل. ابحث عن الطبيب أو الخدمة المناسبة لك.</Text>
@@ -61,10 +61,10 @@ export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onAdTarge
    <Pressable accessibilityRole="button" onPress={onBookings} style={{flex:1,backgroundColor:'#EEF0F6',borderRadius:15,padding:13,alignItems:'center'}}>
     <Text style={{fontSize:21}}>📅</Text><Text style={{color:'#59658F',fontWeight:'800',marginTop:5}}>مواعيدي</Text>
    </Pressable>
-   <Pressable accessibilityRole="button" onPress={onHealthFile} style={{flex:1,backgroundColor:'#F1F2E9',borderRadius:15,padding:13,alignItems:'center'}}>
+   <Pressable accessibilityRole="button" onPress={onHealthFile} style={{flex:1,backgroundColor:'#EEF0F6',borderRadius:15,padding:13,alignItems:'center'}}>
     <Text style={{fontSize:21}}>📋</Text><Text style={{color:'#59658F',fontWeight:'800',marginTop:5}}>ملفي الصحي</Text>
    </Pressable>
-   <Pressable accessibilityRole="button" onPress={onProfile} style={{flex:1,backgroundColor:'#F3F0E4',borderRadius:15,padding:13,alignItems:'center'}}>
+   <Pressable accessibilityRole="button" onPress={onProfile} style={{flex:1,backgroundColor:'#F2F3F8',borderRadius:15,padding:13,alignItems:'center'}}>
     <Text style={{fontSize:21}}>👤</Text><Text style={{color:'#6D778B',fontWeight:'800',marginTop:5}}>حسابي</Text>
    </Pressable>
   </View>
@@ -72,7 +72,7 @@ export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onAdTarge
   <Heading>استكشف الخدمات الطبية</Heading>
   <Body>اختر نوع الخدمة لعرض المستشفيات والمراكز والجهات المتاحة في محافظتك.</Body>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:9,marginTop:10}}>
-   {services.map(service=><Pressable key={service.title} accessibilityRole="button" accessibilityLabel={'بحث '+service.title} onPress={()=>onSearch('facilities',service.query)} style={{width:'31.5%',minHeight:98,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#E4E8D9',borderRadius:15,padding:9,alignItems:'center',justifyContent:'center'}}>
+   {services.map(service=><Pressable key={service.title} accessibilityRole="button" accessibilityLabel={'بحث '+service.title} onPress={()=>onSearch('facilities',service.query)} style={{width:'31.5%',minHeight:98,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#E1E4ED',borderRadius:15,padding:9,alignItems:'center',justifyContent:'center'}}>
     <Text style={{fontSize:25}}>{service.icon}</Text>
     <Text numberOfLines={2} style={{fontSize:12,fontWeight:'800',color:'#29344E',textAlign:'center',marginTop:7}}>{service.title}</Text>
    </Pressable>)}

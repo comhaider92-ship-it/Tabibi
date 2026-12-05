@@ -46,7 +46,7 @@ export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onNotific
    <Pressable onPress={search}><MaterialCommunityIcons name="magnify" size={25} color={C.primary}/></Pressable>
    <TextInput value={q} onChangeText={setQ} onSubmitEditing={search} returnKeyType="search" placeholder="ابحث عن طبيب أو مركز أو خدمة..." placeholderTextColor="#91A0B1" textAlign="right" style={{flex:1,fontSize:14,color:C.ink,paddingHorizontal:9}}/>
   </View>
-  <Pressable onPress={()=>onSearch('doctors','')} style={{backgroundColor:'#F5E4E9',borderRadius:23,minHeight:174,overflow:'hidden',padding:18,marginBottom:17,borderWidth:1,borderColor:'#D6E2EF'}}>
+  <Pressable onPress={()=>onSearch('doctors','')} style={{backgroundColor:'#F5E4E9',borderRadius:23,minHeight:174,overflow:'hidden',padding:18,marginBottom:17,borderWidth:1,borderColor:C.line}}>
    <View style={{position:'absolute',right:-23,top:-35,width:170,height:170,borderRadius:90,backgroundColor:'#E9D3E0'}}/>
    <View style={{position:'absolute',right:16,top:25,width:112,height:112,borderRadius:58,backgroundColor:'#E4C5D8',alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name="doctor" size={77} color={C.deep}/></View>
    <View style={{width:'62%',alignItems:'flex-start'}}>
@@ -60,7 +60,7 @@ export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onNotific
    {services.map((item,index)=><Tile key={item.title} item={item} index={index}/>)}
   </View>
   <Pressable onPress={onHealthFile} style={{backgroundColor:'#F8E5E8',borderRadius:20,padding:14,marginBottom:15,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderWidth:1,borderColor:'#F0DDE2'}}>
-   <MaterialCommunityIcons name="heart-pulse" size={54} color="#A77C6D"/>
+   <MaterialCommunityIcons name="heart-pulse" size={54} color={C.primary}/>
    <View style={{flex:1,alignItems:'flex-end',marginRight:9}}><Text style={{fontSize:17,fontWeight:'900',color:C.deep}}>صحتك تهمنا</Text><Text style={{fontSize:12,color:C.ink,marginTop:4}}>تابع معلوماتك الصحية مع طبيبي</Text></View>
    <MaterialCommunityIcons name="chevron-left" size={23} color={C.primary}/>
   </Pressable>

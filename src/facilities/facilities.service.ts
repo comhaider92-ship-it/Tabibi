@@ -47,7 +47,7 @@ export class FacilitiesService {
   return this.facilities.find({where:{ownerUserId:ownerId},order:{createdAt:'DESC'}});
  }
  async directory(filters:FacilityDirectoryQueryDto) {
-  const qb=this.facilities.createQueryBuilder('f').select(['f.id','f.name','f.facilityType','f.city','f.address','f.phone','f.description','f.imageUrl','f.createdAt','f.updatedAt'])
+  const qb=this.facilities.createQueryBuilder('f').select(['f.id','f.name','f.facilityType','f.city','f.address','f.phone','f.description','f.imageUrl','f.latitude','f.longitude','f.createdAt','f.updatedAt'])
    .leftJoin(FacilityService,'s','s.facilityId = f.id AND s.isActive = true').where('f.status = :status',{status:FacilityStatus.APPROVED});
   const city=filters.city?.trim(),type=filters.type?.trim(),name=filters.name?.trim(),serviceName=filters.serviceName?.trim(),q=filters.q?.trim();
   if(city) qb.andWhere('LOWER(f.city)=LOWER(:city)',{city}); if(type) qb.andWhere('f.facilityType=:type',{type});
@@ -69,10 +69,10 @@ export class FacilitiesService {
  }
  async updateFacilityProfile(ownerId:string,facilityId:string,dto:UpdateFacilityProfileDto) {
   const facility=await this.ownedFacility(ownerId,facilityId);
-  const before={name:facility.name,facilityType:facility.facilityType,city:facility.city,address:facility.address,phone:facility.phone,description:facility.description};
-  Object.assign(facility,{...dto,name:dto.name?.trim()??facility.name,city:dto.city?.trim()??facility.city,address:dto.address?.trim()??facility.address,phone:dto.phone===undefined?facility.phone:(dto.phone?.trim()||null),description:dto.description===undefined?facility.description:(dto.description?.trim()||null)});
+  const before={name:facility.name,facilityType:facility.facilityType,city:facility.city,address:facility.address,phone:facility.phone,description:facility.description,latitude:facility.latitude,longitude:facility.longitude};
+  Object.assign(facility,{...dto,name:dto.name?.trim()??facility.name,city:dto.city?.trim()??facility.city,address:dto.address?.trim()??facility.address,phone:dto.phone===undefined?facility.phone:(dto.phone?.trim()||null),description:dto.description===undefined?facility.description:(dto.description?.trim()||null),latitude:dto.latitude===undefined?facility.latitude:dto.latitude,longitude:dto.longitude===undefined?facility.longitude:dto.longitude});
   const saved=await this.facilities.save(facility);
-  await this.auditLogs.save(this.auditLogs.create({ownerId,action:'facility_profile_updated',targetType:'medical_facility',targetId:facility.id,details:{before,after:{name:saved.name,facilityType:saved.facilityType,city:saved.city,address:saved.address,phone:saved.phone,description:saved.description}}}));
+  await this.auditLogs.save(this.auditLogs.create({ownerId,action:'facility_profile_updated',targetType:'medical_facility',targetId:facility.id,details:{before,after:{name:saved.name,facilityType:saved.facilityType,city:saved.city,address:saved.address,phone:saved.phone,description:saved.description,latitude:saved.latitude,longitude:saved.longitude}}}));
   return saved;
  }
  async addService(ownerId:string,facilityId:string,dto:CreateFacilityServiceDto) {

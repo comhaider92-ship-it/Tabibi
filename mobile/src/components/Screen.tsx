@@ -18,8 +18,8 @@ export function PatientBottomNav(){
  return <View style={styles.nav}>{items.map(item=>{
   const selected=active===item.name;
   return <Pressable key={item.name} accessibilityRole="button" accessibilityLabel={item.label} accessibilityState={{selected}} onPress={()=>{if(nav.navigationRef?.isReady())nav.navigationRef.navigate(item.name);}} style={styles.navItem}>
-   <MaterialCommunityIcons name={item.icon} size={22} color={selected?'#59658F':'#8790A2'}/>
-   <Text style={[styles.navLabel,{color:selected?'#59658F':'#8790A2',fontWeight:selected?'900':'600'}]}>{item.label}</Text>
+   <MaterialCommunityIcons name={item.icon} size={22} color={selected?'#718777':'#A0AAA0'}/>
+   <Text style={[styles.navLabel,{color:selected?'#718777':'#A0AAA0',fontWeight:selected?'900':'600'}]}>{item.label}</Text>
   </Pressable>;
  })}</View>;
 }
@@ -28,4 +28,4 @@ export function Screen({children,style,stickyHeaderIndices,footer,scrollRef,onSc
  const patientNavigation=useContext(PatientNavigationContext);
  return <View style={styles.shell}><ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} style={styles.root} contentContainerStyle={[styles.content,style]} keyboardShouldPersistTaps="handled" stickyHeaderIndices={stickyHeaderIndices}>{stickyHeaderIndices?children:<View>{children}</View>}</ScrollView>{(footer||patientNavigation)&&<View style={styles.footer}>{footer||<PatientBottomNav/>}</View>}</View>;
 }
-const styles=StyleSheet.create({shell:{flex:1,backgroundColor:'#F7F7FA'},root:{flex:1,backgroundColor:'#F7F7FA'},content:{padding:18,paddingBottom:28},footer:{backgroundColor:'#FFFFFF',borderTopWidth:1,borderTopColor:'#E1E4ED',paddingTop:8,paddingBottom:8,paddingHorizontal:8},nav:{flexDirection:'row',justifyContent:'space-around',alignItems:'center'},navItem:{flex:1,alignItems:'center',paddingVertical:5},navLabel:{fontSize:10,marginTop:3}});
+const styles=StyleSheet.create({shell:{flex:1,backgroundColor:'#F6F7F1'},root:{flex:1,backgroundColor:'#F6F7F1'},content:{padding:18,paddingBottom:28},footer:{backgroundColor:'#FFFFFF',borderTopWidth:1,borderTopColor:'#DDE5DC',paddingTop:8,paddingBottom:8,paddingHorizontal:8},nav:{flexDirection:'row',justifyContent:'space-around',alignItems:'center'},navItem:{flex:1,alignItems:'center',paddingVertical:5},navLabel:{fontSize:10,marginTop:3}});

@@ -55,7 +55,7 @@ export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onNotific
   </View>
   <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:10}}><Text style={{fontSize:19,fontWeight:'900',color:C.ink}}>اكتشف الخدمات</Text><Text style={{fontSize:12,color:C.muted}}>كل احتياجاتك بمكان واحد</Text></View>
   <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:10,marginBottom:18}}>
-   {services.map((service,i)=><Pressable key={service.title} onPress={()=>onSearch(service.title==='الأطباء'?'doctors':'facilities',service.query)} style={{width:'23.7%',minHeight:105,backgroundColor:i%3===0?'#F9E8EE':i%3===1?'#F6EBF2':'#FBEDE8',borderRadius:18,borderWidth:1,borderColor:'#F0E0E7',alignItems:'center',justifyContent:'center',padding:7}}>
+   {services.map((service,i)=><Pressable key={service.title} accessibilityRole="button" accessibilityLabel={`فتح خدمة ${service.title}`} onPress={()=>onSearch(service.title==='الأطباء'?'doctors':'facilities',service.query)} style={{width:'23.7%',minHeight:105,backgroundColor:i%3===0?'#F9E8EE':i%3===1?'#F6EBF2':'#FBEDE8',borderRadius:18,borderWidth:1,borderColor:'#F0E0E7',alignItems:'center',justifyContent:'center',padding:7}}>
     <MaterialCommunityIcons name={service.icon as any} size={31} color={C.primary}/>
     <Text style={{fontSize:11,fontWeight:'800',color:C.ink,textAlign:'center',marginTop:8}}>{service.title}</Text>
    </Pressable>)}

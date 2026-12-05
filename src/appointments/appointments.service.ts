@@ -63,6 +63,16 @@ export class AppointmentsService {
     if (!dto.beneficiaryId && !dto.beneficiaryName?.trim()) throw new BadRequestException('أدخل اسم الشخص الذي تحجز له');
     if (dto.beneficiaryId && (dto.beneficiaryName || dto.beneficiaryPhone)) throw new BadRequestException('اختر مستفيداً مسجلاً أو أدخل بيانات مستفيد آخر');
 
+    // A patient may book for their own account, or enter another person's
+    // name/contact details. Never let a client attach an unrelated account.
+    const booker = await this.usersRepo.findOne({ where: { id: bookerId }, select: ['id', 'role', 'isActive'] });
+    if (!booker || !booker.isActive || booker.role !== UserRole.PATIENT) {
+      throw new ForbiddenException('إنشاء الحجز متاح لحساب المريض النشط فقط');
+    }
+    if (dto.beneficiaryId && dto.beneficiaryId !== bookerId) {
+      throw new ForbiddenException('لا يمكن ربط الحجز بحساب مريض آخر؛ أدخل بيانات المستفيد الآخر دون ربط حساب');
+    }
+
     const existing = await this.repo.findOne({ where: { idempotencyKey: key } });
     if (existing) return this.replayOrConflict(existing, dto, start, end, bookerId);
 

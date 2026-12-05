@@ -13,6 +13,8 @@ export class OtpService {
  private readonly resend=60*1000;
  private readonly maxAttempts=5;
  private normalizeTarget(value:string):string { const trimmed=String(value||'').trim(); return trimmed.includes('@')?trimmed.toLowerCase():trimmed; }
+ private async reserveAttempt(id:string):Promise<boolean>{ const result=await this.repo.createQueryBuilder().update(AuthOtp).set({attempts:()=> '"attempts" + 1'}).where('id = :id AND attempts < :max AND "consumedAt" IS NULL AND "expiresAt" > :now',{id,max:this.maxAttempts,now:new Date()}).execute(); return (result.affected||0)===1; }
+ private async consumeOnce(id:string):Promise<boolean>{ const result=await this.repo.createQueryBuilder().update(AuthOtp).set({consumedAt:new Date()}).where('id = :id AND "consumedAt" IS NULL AND "expiresAt" > :now',{id,now:new Date()}).execute(); return (result.affected||0)===1; }
  constructor(@InjectRepository(AuthOtp) private readonly repo:Repository<AuthOtp>,
   private readonly users:UsersService,private readonly delivery:OtpDeliveryService){}
 
@@ -28,6 +30,8 @@ export class OtpService {
   const changePurpose=contactType==='email'?OtpPurpose.CHANGE_EMAIL:OtpPurpose.CHANGE_PHONE;
   const recent=await this.repo.findOne({where:{userId,purpose:changePurpose,createdAt:MoreThan(new Date(Date.now()-this.resend))},order:{createdAt:'DESC'}});
   if(recent) throw new HttpException('انتظر دقيقة قبل طلب رمز جديد.', HttpStatus.TOO_MANY_REQUESTS);
+  await this.repo.createQueryBuilder().update(AuthOtp).set({consumedAt:new Date()}).where('userId = :userId AND purpose = :purpose AND "consumedAt" IS NULL',{userId,purpose:changePurpose}).execute();
+  await this.repo.createQueryBuilder().update(AuthOtp).set({consumedAt:new Date()}).where('userId = :userId AND purpose = :purpose AND "consumedAt" IS NULL',{userId:user.id,purpose}).execute();
   const code=String(randomInt(0,1000000)).padStart(6,'0');
   const row=this.repo.create({userId,target:value,purpose:changePurpose,codeHash:await bcrypt.hash(code,10),expiresAt:new Date(Date.now()+this.ttl),consumedAt:null,attempts:0});
   await this.repo.save(row);
@@ -40,13 +44,12 @@ export class OtpService {
   const value=contactType==='email'?rawValue.trim().toLowerCase():rawValue.trim();
   const changePurpose=contactType==='email'?OtpPurpose.CHANGE_EMAIL:OtpPurpose.CHANGE_PHONE;
   const row=await this.repo.findOne({where:{userId,purpose:changePurpose,target:value,consumedAt:IsNull(),expiresAt:MoreThan(new Date())},order:{createdAt:'DESC'},select:['id','userId','target','purpose','codeHash','expiresAt','consumedAt','attempts','createdAt']});
-  if(!row||row.attempts>=this.maxAttempts) throw new BadRequestException('الرمز غير صالح أو منتهي الصلاحية.');
-  row.attempts+=1;
-  if(!(await bcrypt.compare(code,row.codeHash))){await this.repo.save(row);throw new BadRequestException('الرمز غير صحيح.');}
+  if(!row || !(await this.reserveAttempt(row.id))) throw new BadRequestException('الرمز غير صالح أو منتهي الصلاحية.');
+  if(!(await bcrypt.compare(code,row.codeHash))) throw new BadRequestException('الرمز غير صحيح.');
   if(await this.users.findByIdentifier(value)) throw new ConflictException('بيانات الاتصال أصبحت مستخدمة في حساب آخر.');
+  if(!(await this.consumeOnce(row.id))) throw new BadRequestException('تم استخدام الرمز أو انتهت صلاحيته.');
   try { await this.users.updateContact(userId,contactType,value); }
   catch(error:any){ if(error?.code==='23505') throw new ConflictException('بيانات الاتصال مستخدمة في حساب آخر.'); throw error; }
-  row.consumedAt=new Date(); await this.repo.save(row);
   return {message:contactType==='email'?'تم تحديث البريد الإلكتروني بعد التحقق.':'تم تحديث رقم الهاتف بعد التحقق.'};
  }
 
@@ -78,15 +81,12 @@ export class OtpService {
   if(!user||!user.isActive) throw new BadRequestException('الرمز غير صالح أو منتهي الصلاحية');
   const row=await this.repo.findOne({where:{userId:user.id,purpose,target,consumedAt:IsNull(),expiresAt:MoreThan(new Date())},
    order:{createdAt:'DESC'},select:['id','userId','target','purpose','codeHash','expiresAt','consumedAt','attempts','createdAt']});
-  if(!row||row.attempts>=this.maxAttempts) throw new BadRequestException('الرمز غير صالح أو منتهي الصلاحية');
-  row.attempts+=1;
-  if(!(await bcrypt.compare(code,row.codeHash))){await this.repo.save(row);throw new BadRequestException('الرمز غير صحيح');}
-  if(purpose===OtpPurpose.RESET_PASSWORD){
-   if(!newPassword||newPassword.length<10) throw new BadRequestException('كلمة المرور يجب أن تكون 10 أحرف على الأقل');
-   await this.users.updatePassword(user.id,newPassword);
-  }else await this.users.markVerified(user.id);
-  row.consumedAt=new Date();
-  await this.repo.save(row);
+  if(!row || !(await this.reserveAttempt(row.id))) throw new BadRequestException('الرمز غير صالح أو منتهي الصلاحية');
+  if(!(await bcrypt.compare(code,row.codeHash))) throw new BadRequestException('الرمز غير صحيح');
+  if(purpose===OtpPurpose.RESET_PASSWORD && (!newPassword||newPassword.length<10)) throw new BadRequestException('كلمة المرور يجب أن تكون 10 أحرف على الأقل');
+  if(!(await this.consumeOnce(row.id))) throw new BadRequestException('تم استخدام الرمز أو انتهت صلاحيته');
+  if(purpose===OtpPurpose.RESET_PASSWORD) await this.users.updatePassword(user.id,newPassword!);
+  else await this.users.markVerified(user.id);
   return {message:purpose===OtpPurpose.VERIFY_ACCOUNT?'تم توثيق الحساب بنجاح.':'تم تغيير كلمة المرور بنجاح.'};
  }
 }

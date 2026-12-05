@@ -64,11 +64,15 @@ export class FacilitiesService {
   return this.services.find({where:{facilityId,isActive:true},order:{name:'ASC'}});
  }
  async createFacility(ownerId:string,dto:CreateFacilityDto) {
+  if((dto.latitude==null)!==(dto.longitude==null)) throw new BadRequestException('أدخل خط العرض وخط الطول معاً لتحديد الموقع بدقة');
   const saved=await this.facilities.save(this.facilities.create({...dto,ownerUserId:ownerId,status:FacilityStatus.PENDING,phone:dto.phone??null,description:dto.description??null}));
   return saved;
  }
  async updateFacilityProfile(ownerId:string,facilityId:string,dto:UpdateFacilityProfileDto) {
   const facility=await this.ownedFacility(ownerId,facilityId);
+  const nextLatitude=dto.latitude===undefined?facility.latitude:dto.latitude;
+  const nextLongitude=dto.longitude===undefined?facility.longitude:dto.longitude;
+  if((nextLatitude==null)!==(nextLongitude==null)) throw new BadRequestException('أدخل خط العرض وخط الطول معاً لتحديد الموقع بدقة');
   const before={name:facility.name,facilityType:facility.facilityType,city:facility.city,address:facility.address,phone:facility.phone,description:facility.description,latitude:facility.latitude,longitude:facility.longitude};
   Object.assign(facility,{...dto,name:dto.name?.trim()??facility.name,city:dto.city?.trim()??facility.city,address:dto.address?.trim()??facility.address,phone:dto.phone===undefined?facility.phone:(dto.phone?.trim()||null),description:dto.description===undefined?facility.description:(dto.description?.trim()||null),latitude:dto.latitude===undefined?facility.latitude:dto.latitude,longitude:dto.longitude===undefined?facility.longitude:dto.longitude});
   const saved=await this.facilities.save(facility);

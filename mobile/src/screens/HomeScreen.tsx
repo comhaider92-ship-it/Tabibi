@@ -38,9 +38,9 @@ export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onNotific
   }catch{Alert.alert('تعذر فتح الإعلان','تحقق من اتصال الإنترنت أو رابط الإعلان.');}
  };
 
- const footer=<View style={{flexDirection:'row',justifyContent:'space-around',alignItems:'center'}}>{[{label:'الرئيسية',icon:'⌂',active:true,action:()=>{}},{label:'المواعيد',icon:'▣',action:onBookings},{label:'الإشعارات',icon:'♧',action:onNotifications},{label:'حسابي',icon:'◉',action:onProfile},{label:'المزيد',icon:'⋯',action:onHealthFile}].map(item=><Pressable key={item.label} accessibilityRole="button" accessibilityLabel={item.label} onPress={item.action} style={{flex:1,alignItems:'center',paddingVertical:5}}><Text style={{fontSize:19,color:item.active?'#59658F':'#778196',fontWeight:'800'}}>{item.icon}</Text><Text style={{fontSize:10,color:item.active?'#59658F':'#778196',fontWeight:item.active?'900':'600',marginTop:3}}>{item.label}</Text></Pressable>)}</View>;
 
- return <Screen footer={footer}>
+
+ return <Screen>
   <View style={{backgroundColor:'#29344E',borderRadius:22,padding:18,marginBottom:16}}>
    <Text style={{color:'#FFFFFF',fontSize:25,fontWeight:'900',textAlign:'right'}}>طبيبي ✚</Text>
    <Text style={{color:'#E3E6EF',fontSize:14,textAlign:'right',marginTop:6,lineHeight:22}}>رعايتك الصحية أقرب وأسهل. ابحث عن الطبيب أو الخدمة المناسبة لك.</Text>

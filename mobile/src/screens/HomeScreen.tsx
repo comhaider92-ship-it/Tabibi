@@ -39,42 +39,42 @@ export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onAdTarge
  };
 
  return <Screen>
-  <View style={{backgroundColor:'#0B5960',borderRadius:22,padding:18,marginBottom:16}}>
+  <View style={{backgroundColor:'#39452B',borderRadius:22,padding:18,marginBottom:16}}>
    <Text style={{color:'#FFFFFF',fontSize:25,fontWeight:'900',textAlign:'right'}}>طبيبي ✚</Text>
-   <Text style={{color:'#D9F0ED',fontSize:14,textAlign:'right',marginTop:6,lineHeight:22}}>رعايتك الصحية أقرب وأسهل. ابحث عن الطبيب أو الخدمة المناسبة لك.</Text>
+   <Text style={{color:'#E6EAD9',fontSize:14,textAlign:'right',marginTop:6,lineHeight:22}}>رعايتك الصحية أقرب وأسهل. ابحث عن الطبيب أو الخدمة المناسبة لك.</Text>
    <View style={{backgroundColor:'#FFFFFF',borderRadius:14,paddingHorizontal:10,marginTop:14}}>
     <Field value={q} onChangeText={setQ} placeholder="اسم الطبيب، الاختصاص أو الخدمة" returnKeyType="search" onSubmitEditing={()=>onSearch('doctors',q.trim())}/>
    </View>
-   <Pressable accessibilityRole="button" accessibilityLabel="ابحث عن طبيب" onPress={()=>onSearch('doctors',q.trim())} style={{backgroundColor:'#D8EFEB',padding:12,borderRadius:12,alignItems:'center',marginTop:10}}>
-    <Text style={{color:'#124D52',fontWeight:'900'}}>ابحث الآن</Text>
+   <Pressable accessibilityRole="button" accessibilityLabel="ابحث عن طبيب" onPress={()=>onSearch('doctors',q.trim())} style={{backgroundColor:'#EEF1E5',padding:12,borderRadius:12,alignItems:'center',marginTop:10}}>
+    <Text style={{color:'#39452B',fontWeight:'900'}}>ابحث الآن</Text>
    </Pressable>
   </View>
 
-  {ad&&<Pressable accessibilityRole="button" accessibilityLabel={'إعلان: '+ad.title} onPress={openAd} style={{backgroundColor:'#EAF4F5',borderRadius:16,padding:12,marginBottom:14,borderWidth:1,borderColor:'#D5E9EA'}}>
+  {ad&&<Pressable accessibilityRole="button" accessibilityLabel={'إعلان: '+ad.title} onPress={openAd} style={{backgroundColor:'#F2F3EB',borderRadius:16,padding:12,marginBottom:14,borderWidth:1,borderColor:'#DCE2CC'}}>
    {ad.imageUrl&&<Image source={{uri:ad.imageUrl}} style={{width:'100%',height:145,borderRadius:11,marginBottom:8}} resizeMode="cover"/>}
-   <Text style={{textAlign:'right',fontSize:11,color:'#087E8B',fontWeight:'800'}}>إعلان</Text>
-   <Text numberOfLines={2} style={{textAlign:'right',fontWeight:'900',fontSize:16,color:'#172B4D',marginTop:3}}>{ad.title}</Text>
-   {!!ad.description&&<Text numberOfLines={3} style={{textAlign:'right',color:'#506176',marginTop:4,lineHeight:20}}>{ad.description}</Text>}
+   <Text style={{textAlign:'right',fontSize:11,color:'#687744',fontWeight:'800'}}>إعلان</Text>
+   <Text numberOfLines={2} style={{textAlign:'right',fontWeight:'900',fontSize:16,color:'#303A28',marginTop:3}}>{ad.title}</Text>
+   {!!ad.description&&<Text numberOfLines={3} style={{textAlign:'right',color:'#626A55',marginTop:4,lineHeight:20}}>{ad.description}</Text>}
   </Pressable>}
 
   <View style={{flexDirection:'row',gap:9,marginBottom:5}}>
-   <Pressable accessibilityRole="button" onPress={onBookings} style={{flex:1,backgroundColor:'#E7F2EE',borderRadius:15,padding:13,alignItems:'center'}}>
-    <Text style={{fontSize:21}}>📅</Text><Text style={{color:'#145455',fontWeight:'800',marginTop:5}}>مواعيدي</Text>
+   <Pressable accessibilityRole="button" onPress={onBookings} style={{flex:1,backgroundColor:'#EEF1E5',borderRadius:15,padding:13,alignItems:'center'}}>
+    <Text style={{fontSize:21}}>📅</Text><Text style={{color:'#4F6035',fontWeight:'800',marginTop:5}}>مواعيدي</Text>
    </Pressable>
-   <Pressable accessibilityRole="button" onPress={onHealthFile} style={{flex:1,backgroundColor:'#EAF1F6',borderRadius:15,padding:13,alignItems:'center'}}>
-    <Text style={{fontSize:21}}>📋</Text><Text style={{color:'#244D62',fontWeight:'800',marginTop:5}}>ملفي الصحي</Text>
+   <Pressable accessibilityRole="button" onPress={onHealthFile} style={{flex:1,backgroundColor:'#F1F2E9',borderRadius:15,padding:13,alignItems:'center'}}>
+    <Text style={{fontSize:21}}>📋</Text><Text style={{color:'#4F5A3A',fontWeight:'800',marginTop:5}}>ملفي الصحي</Text>
    </Pressable>
-   <Pressable accessibilityRole="button" onPress={onProfile} style={{flex:1,backgroundColor:'#F4EEE3',borderRadius:15,padding:13,alignItems:'center'}}>
-    <Text style={{fontSize:21}}>👤</Text><Text style={{color:'#735A37',fontWeight:'800',marginTop:5}}>حسابي</Text>
+   <Pressable accessibilityRole="button" onPress={onProfile} style={{flex:1,backgroundColor:'#F3F0E4',borderRadius:15,padding:13,alignItems:'center'}}>
+    <Text style={{fontSize:21}}>👤</Text><Text style={{color:'#6B654E',fontWeight:'800',marginTop:5}}>حسابي</Text>
    </Pressable>
   </View>
 
   <Heading>استكشف الخدمات الطبية</Heading>
   <Body>اختر نوع الخدمة لعرض المستشفيات والمراكز والجهات المتاحة في محافظتك.</Body>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:9,marginTop:10}}>
-   {services.map(service=><Pressable key={service.title} accessibilityRole="button" accessibilityLabel={'بحث '+service.title} onPress={()=>onSearch('facilities',service.query)} style={{width:'31.5%',minHeight:98,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#DCE8E3',borderRadius:15,padding:9,alignItems:'center',justifyContent:'center'}}>
+   {services.map(service=><Pressable key={service.title} accessibilityRole="button" accessibilityLabel={'بحث '+service.title} onPress={()=>onSearch('facilities',service.query)} style={{width:'31.5%',minHeight:98,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#E4E8D9',borderRadius:15,padding:9,alignItems:'center',justifyContent:'center'}}>
     <Text style={{fontSize:25}}>{service.icon}</Text>
-    <Text numberOfLines={2} style={{fontSize:12,fontWeight:'800',color:'#183746',textAlign:'center',marginTop:7}}>{service.title}</Text>
+    <Text numberOfLines={2} style={{fontSize:12,fontWeight:'800',color:'#303A28',textAlign:'center',marginTop:7}}>{service.title}</Text>
    </Pressable>)}
   </View>
 

@@ -31,6 +31,7 @@ jobs:
           for version in 100 101 102 103 104 105 106 107 108; do
             python scripts_verify_v${version}.py
           done
+          python scripts_verify_v110_security_fixes.py
 
   mobile:
     runs-on: ubuntu-latest
@@ -81,7 +82,7 @@ jobs:
             -print0 | xargs -0 zip -q TABIBI_v109_FIXED.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: tabibi-v109-fixed
+          name: tabibi-v110-security-hardened
           path: TABIBI_v109_FIXED.zip
           if-no-files-found: error
           retention-days: 30

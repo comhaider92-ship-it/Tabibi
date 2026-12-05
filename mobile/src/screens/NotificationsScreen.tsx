@@ -38,5 +38,5 @@ export function NotificationsScreen({role,onOpenRelated}:{role:'patient'|'doctor
    <Pressable disabled={opening===item.id} onPress={()=>open(item)} style={{backgroundColor:hasDestination(item)?palette.teal:'#F8E8EF',borderRadius:10,padding:11,alignItems:'center',marginTop:10}}><Text style={{fontWeight:'800',color:hasDestination(item)?'#fff':palette.ink}}>{opening===item.id?'جارٍ الفتح...':hasDestination(item)?item.data?.messageId?'فتح المحادثة':item.data?.facilityBookingId||item.data?.bookingId?'عرض الحجز':'عرض التفاصيل':'تحديد كمقروء'}</Text></Pressable>
   </View>)}</View>)}
   <Text style={{textAlign:'center',fontSize:11,color:palette.muted,marginTop:15}}>المعروض {visible.length} من {rows.length} إشعار · يتم تحديث القائمة عند فتح المركز أو السحب للأسفل</Text>
- </ScrollView><PatientBottomNav/></View>;
+ </ScrollView>{role==='patient'&&<PatientBottomNav/>}</View>;
 }

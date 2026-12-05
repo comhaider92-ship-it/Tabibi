@@ -1,21 +1,19 @@
 import React,{useEffect,useState} from 'react';
-import { Alert, Image, Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Screen } from '../components/Screen';
 import { Loading } from '../components/UI';
 import { api } from '../api/client';
 
-const C={ink:'#38243A',muted:'#806C7D',primary:'#754568',deep:'#603653',pink:'#F8E8EF',soft:'#FBEFF2',line:'#EBDCE4',white:'#FFFFFF',peach:'#F6D8CF',gold:'#D9A58C'};
+const C={ink:'#24364B',muted:'#718197',primary:'#49698D',deep:'#304E70',soft:'#EAF1F8',pale:'#F4F7FB',line:'#DCE5EF',white:'#FFFFFF',accent:'#D9A98F',accentSoft:'#F8EEE8'};
 const services=[
- {title:'الأطباء',query:'طبيب',icon:'doctor'},
  {title:'المستشفيات',query:'مستشفى',icon:'hospital-building'},
- {title:'المراكز',query:'مركز طبي',icon:'hospital'},
- {title:'العيادات',query:'عيادة',icon:'stethoscope'},
+ {title:'الأطباء',query:'طبيب',icon:'doctor'},
+ {title:'المراكز الطبية',query:'مركز طبي',icon:'hospital'},
  {title:'المختبرات',query:'مختبر',icon:'microscope'},
- {title:'الأشعة',query:'أشعة',icon:'radiology-box'},
+ {title:'الأشعة والتصوير',query:'أشعة',icon:'radiology-box'},
  {title:'الرنين المغناطيسي',query:'رنين مغناطيسي',icon:'magnet'},
  {title:'المفراس CT',query:'مفراس CT',icon:'monitor'},
- {title:'السونار',query:'سونار',icon:'ultrasound'},
  {title:'الصيدليات',query:'صيدلية',icon:'pill'},
 ];
 
@@ -31,53 +29,52 @@ export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onNotific
   return()=>{alive=false;};
  },[]);
  const openAd=async()=>{if(!ad)return;try{await api.recordAdClick(ad.id);if(ad.targetType&&ad.targetType!=='none'&&ad.targetId){onAdTarget(ad);return;}if(ad.targetUrl)await Linking.openURL(ad.targetUrl);}catch{Alert.alert('تعذر فتح الإعلان','تحقق من اتصال الإنترنت أو رابط الإعلان.');}};
- const search=()=>{if(q.trim())onSearch('doctors',q.trim());else onSearch('doctors','');};
- return <Screen style={{paddingHorizontal:16,paddingTop:12,backgroundColor:'#FFF9FA'}}>
-  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
-   <Pressable onPress={onNotifications} style={{width:44,height:44,borderRadius:15,backgroundColor:C.pink,alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name="bell-outline" size={23} color={C.primary}/><View style={{position:'absolute',top:5,right:6,width:8,height:8,borderRadius:5,backgroundColor:'#E45C65'}}/></Pressable>
-   <View style={{alignItems:'center',flexDirection:'row',gap:7}}><View style={{alignItems:'flex-end'}}><Text style={{fontSize:27,fontWeight:'900',color:C.primary}}>طبيبي</Text><Text style={{fontSize:11,color:C.muted,letterSpacing:.5}}>صحتك أولويتنا</Text></View><View style={{width:43,height:43,borderRadius:15,backgroundColor:C.primary,alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name="heart-pulse" size={27} color="#FFFFFF"/></View></View>
-   <Pressable onPress={onProfile} style={{width:44,height:44,borderRadius:15,backgroundColor:C.pink,alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name="menu" size={25} color={C.primary}/></Pressable>
+ const search=()=>onSearch('doctors',q.trim());
+ const Tile=({item,index}:{item:typeof services[number];index:number})=><Pressable key={item.title} accessibilityRole="button" accessibilityLabel={`فتح خدمة ${item.title}`} onPress={()=>onSearch(item.title==='الأطباء'?'doctors':'facilities',item.query)} style={{width:'48.5%',minHeight:94,backgroundColor:index%2===0?C.soft:C.pale,borderRadius:19,borderWidth:1,borderColor:C.line,alignItems:'center',justifyContent:'center',padding:10,marginBottom:9}}>
+   <View style={{width:47,height:47,borderRadius:15,backgroundColor:C.white,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#E4EBF3'}}><MaterialCommunityIcons name={item.icon as any} size={29} color={C.primary}/></View>
+   <Text style={{fontSize:13,fontWeight:'900',color:C.ink,textAlign:'center',marginTop:7}}>{item.title}</Text>
+  </Pressable>;
+ return <Screen style={{paddingHorizontal:16,paddingTop:10,backgroundColor:'#F8FAFD'}}>
+  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
+   <Pressable onPress={onNotifications} accessibilityRole="button" accessibilityLabel="الإشعارات" style={{width:42,height:42,borderRadius:14,backgroundColor:C.soft,alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name="bell-outline" size={23} color={C.primary}/></Pressable>
+   <View style={{alignItems:'center',flexDirection:'row',gap:7}}><View style={{alignItems:'flex-end'}}><Text style={{fontSize:27,fontWeight:'900',color:C.deep}}>طبيبي</Text><Text style={{fontSize:11,color:C.muted}}>صحتك بين يديك</Text></View><View style={{width:42,height:42,borderRadius:14,backgroundColor:C.primary,alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name="heart-pulse" size={27} color={C.white}/></View></View>
+   <Pressable onPress={onProfile} accessibilityRole="button" accessibilityLabel="القائمة" style={{width:42,height:42,borderRadius:14,backgroundColor:C.soft,alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name="menu" size={24} color={C.primary}/></Pressable>
   </View>
-  <Text style={{fontSize:17,fontWeight:'800',color:C.ink,textAlign:'center',marginBottom:13}}>رعايتك الصحية... أقرب وأسهل</Text>
-  <View style={{height:54,borderRadius:18,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:C.line,flexDirection:'row',alignItems:'center',paddingHorizontal:14,marginBottom:17}}>
-   <Pressable onPress={search}><MaterialCommunityIcons name="magnify" size={26} color={C.primary}/></Pressable>
-   <TextInput value={q} onChangeText={setQ} onSubmitEditing={search} returnKeyType="search" placeholder="ابحث عن طبيب أو اختصاص" placeholderTextColor="#A18D9D" textAlign="right" style={{flex:1,fontSize:15,color:C.ink,paddingHorizontal:10}}/>
+  <View style={{height:52,borderRadius:18,backgroundColor:C.white,borderWidth:1,borderColor:C.line,flexDirection:'row',alignItems:'center',paddingHorizontal:13,marginBottom:15}}>
+   <Pressable onPress={search}><MaterialCommunityIcons name="magnify" size={25} color={C.primary}/></Pressable>
+   <TextInput value={q} onChangeText={setQ} onSubmitEditing={search} returnKeyType="search" placeholder="ابحث عن طبيب أو مركز أو خدمة..." placeholderTextColor="#91A0B1" textAlign="right" style={{flex:1,fontSize:14,color:C.ink,paddingHorizontal:9}}/>
   </View>
-  <View style={{backgroundColor:C.soft,borderRadius:25,minHeight:190,overflow:'hidden',padding:19,marginBottom:19,borderWidth:1,borderColor:'#F0E1E7'}}>
-   <View style={{position:'absolute',right:-27,top:-24,width:150,height:150,borderRadius:80,backgroundColor:'#E7C9D8'}}/>
-   <View style={{position:'absolute',right:16,top:24,width:104,height:104,borderRadius:55,backgroundColor:'#D7B4C9',alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name="doctor" size={74} color={C.deep}/></View>
+  <Pressable onPress={()=>onSearch('doctors','')} style={{backgroundColor:'#E5EEF8',borderRadius:23,minHeight:174,overflow:'hidden',padding:18,marginBottom:17,borderWidth:1,borderColor:'#D6E2EF'}}>
+   <View style={{position:'absolute',right:-23,top:-35,width:170,height:170,borderRadius:90,backgroundColor:'#D3E1F0'}}/>
+   <View style={{position:'absolute',right:16,top:25,width:112,height:112,borderRadius:58,backgroundColor:'#C2D5E9',alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name="doctor" size={77} color={C.deep}/></View>
    <View style={{width:'62%',alignItems:'flex-start'}}>
-    <Text style={{fontSize:22,fontWeight:'900',color:C.primary,textAlign:'right',lineHeight:31}}>رعايتك الصحية{ '\n' }بين أيدٍ أمينة</Text>
-    <Text style={{fontSize:13,color:C.ink,textAlign:'right',marginTop:7}}>مع طبيبي... صحتك أسهل</Text>
-    <Pressable onPress={()=>onSearch('doctors','')} style={{marginTop:15,backgroundColor:C.primary,borderRadius:22,paddingHorizontal:20,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:7}}><Text style={{color:'#FFFFFF',fontWeight:'900',fontSize:14}}>احجز الآن</Text><MaterialCommunityIcons name="arrow-left" size={18} color="#FFFFFF"/></Pressable>
+    <Text style={{fontSize:22,fontWeight:'900',color:C.deep,textAlign:'right',lineHeight:31}}>رعاية صحية أفضل{ '\n' }لحياة أكثر صحة</Text>
+    <Text style={{fontSize:13,color:C.ink,textAlign:'right',marginTop:7}}>كل احتياجاتك الصحية في مكان واحد</Text>
+    <View style={{marginTop:13,backgroundColor:C.primary,borderRadius:20,paddingHorizontal:18,paddingVertical:9,flexDirection:'row',alignItems:'center',gap:6}}><Text style={{color:C.white,fontWeight:'900',fontSize:13}}>اكتشف المزيد</Text><MaterialCommunityIcons name="arrow-left" size={17} color={C.white}/></View>
    </View>
-   <View style={{position:'absolute',bottom:12,left:0,right:0,flexDirection:'row',justifyContent:'center',gap:7}}><View style={{width:8,height:8,borderRadius:5,backgroundColor:C.primary}}/><View style={{width:8,height:8,borderRadius:5,backgroundColor:'#D8BACB'}}/><View style={{width:8,height:8,borderRadius:5,backgroundColor:'#D8BACB'}}/></View>
-  </View>
-  <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:10}}><Text style={{fontSize:19,fontWeight:'900',color:C.ink}}>اكتشف الخدمات</Text><Text style={{fontSize:12,color:C.muted}}>كل احتياجاتك بمكان واحد</Text></View>
-  <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:10,marginBottom:18}}>
-   {services.map((service,i)=><Pressable key={service.title} accessibilityRole="button" accessibilityLabel={`فتح خدمة ${service.title}`} onPress={()=>onSearch(service.title==='الأطباء'?'doctors':'facilities',service.query)} style={{width:'23.7%',minHeight:105,backgroundColor:i%3===0?'#F9E8EE':i%3===1?'#F6EBF2':'#FBEDE8',borderRadius:18,borderWidth:1,borderColor:'#F0E0E7',alignItems:'center',justifyContent:'center',padding:7}}>
-    <MaterialCommunityIcons name={service.icon as any} size={31} color={C.primary}/>
-    <Text style={{fontSize:11,fontWeight:'800',color:C.ink,textAlign:'center',marginTop:8}}>{service.title}</Text>
-   </Pressable>)}
-  </View>
-  <Pressable onPress={onHealthFile} style={{backgroundColor:'#F6DDE4',borderRadius:20,padding:15,marginBottom:17,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
-   <MaterialCommunityIcons name="heart-pulse" size={62} color={C.primary}/>
-   <View style={{flex:1,alignItems:'flex-end',marginRight:9}}><Text style={{fontSize:19,fontWeight:'900',color:C.primary}}>خطوة صغيرة لصحة أفضل</Text><Text style={{fontSize:12,color:C.ink,marginTop:4}}>تابع معلوماتك الصحية مع طبيبي</Text></View>
-   <MaterialCommunityIcons name="chevron-left" size={24} color={C.primary}/>
   </Pressable>
-  {ad&&<Pressable onPress={openAd} style={{backgroundColor:'#FFFFFF',borderRadius:20,borderWidth:1,borderColor:C.line,padding:12,marginBottom:17}}>
-   {ad.imageUrl?<Image source={{uri:ad.imageUrl}} style={{width:'100%',height:135,borderRadius:14,marginBottom:8}} resizeMode="cover"/>:null}
-   <Text style={{textAlign:'right',fontSize:11,color:C.gold,fontWeight:'900'}}>إعلان مميز</Text>
-   <Text numberOfLines={2} style={{textAlign:'right',fontWeight:'900',fontSize:16,color:C.primary,marginTop:4}}>{ad.title}</Text>
+  <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:10}}><Text style={{fontSize:19,fontWeight:'900',color:C.ink}}>الخدمات الطبية</Text><Text style={{fontSize:12,color:C.muted}}>اكتشف ما تحتاجه</Text></View>
+  <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',marginBottom:8}}>
+   {services.map((item,index)=><Tile key={item.title} item={item} index={index}/>)}
+  </View>
+  <Pressable onPress={onHealthFile} style={{backgroundColor:'#F1E9E4',borderRadius:20,padding:14,marginBottom:15,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderWidth:1,borderColor:'#EDE1DA'}}>
+   <MaterialCommunityIcons name="heart-pulse" size={54} color="#A77C6D"/>
+   <View style={{flex:1,alignItems:'flex-end',marginRight:9}}><Text style={{fontSize:17,fontWeight:'900',color:C.deep}}>صحتك تهمنا</Text><Text style={{fontSize:12,color:C.ink,marginTop:4}}>تابع معلوماتك الصحية مع طبيبي</Text></View>
+   <MaterialCommunityIcons name="chevron-left" size={23} color={C.primary}/>
+  </Pressable>
+  {ad&&<Pressable onPress={openAd} style={{backgroundColor:C.white,borderRadius:19,borderWidth:1,borderColor:C.line,padding:11,marginBottom:15}}>
+   {ad.imageUrl?<Image source={{uri:ad.imageUrl}} style={{width:'100%',height:132,borderRadius:13,marginBottom:8}} resizeMode="cover"/>:null}
+   <Text style={{textAlign:'right',fontSize:11,color:C.accent,fontWeight:'900'}}>إعلان مميز</Text>
+   <Text numberOfLines={2} style={{textAlign:'right',fontWeight:'900',fontSize:15,color:C.deep,marginTop:4}}>{ad.title}</Text>
    {!!ad.description&&<Text numberOfLines={2} style={{textAlign:'right',color:C.muted,marginTop:4,lineHeight:20}}>{ad.description}</Text>}
   </Pressable>}
-  <View style={{backgroundColor:'#F4EAF1',borderRadius:20,padding:14,marginBottom:16,flexDirection:'row',alignItems:'center',gap:10}}>
-   <MaterialCommunityIcons name="hospital-building" size={66} color={C.primary}/>
-   <View style={{flex:1,alignItems:'flex-end'}}><Text style={{fontSize:19,fontWeight:'900',color:C.primary}}>المستشفيات</Text><Text style={{fontSize:12,color:C.ink,marginTop:3}}>تعرّف على الخدمات والأقسام المتاحة</Text><Pressable onPress={()=>onSearch('facilities','مستشفى')} style={{marginTop:9,backgroundColor:C.primary,paddingHorizontal:16,paddingVertical:8,borderRadius:17}}><Text style={{color:'#FFFFFF',fontWeight:'800',fontSize:12}}>استكشف الآن</Text></Pressable></View>
+  <View style={{backgroundColor:C.soft,borderRadius:19,padding:13,marginBottom:15,flexDirection:'row',alignItems:'center',gap:10}}>
+   <MaterialCommunityIcons name="hospital-building" size={57} color={C.primary}/>
+   <View style={{flex:1,alignItems:'flex-end'}}><Text style={{fontSize:18,fontWeight:'900',color:C.deep}}>المستشفيات والمراكز</Text><Text style={{fontSize:12,color:C.ink,marginTop:3}}>تعرّف على الأقسام والخدمات المتاحة</Text><Pressable onPress={()=>onSearch('facilities','مستشفى')} style={{marginTop:8,backgroundColor:C.primary,paddingHorizontal:15,paddingVertical:7,borderRadius:16}}><Text style={{color:C.white,fontWeight:'800',fontSize:12}}>ادخل الآن</Text></Pressable></View>
   </View>
-  <Text style={{fontSize:19,fontWeight:'900',color:C.ink,textAlign:'right',marginBottom:8}}>الأطباء والاختصاصات</Text>
-  {busy?<Loading/>:cats?.doctors?.length?cats.doctors.slice(0,8).map(x=><Pressable key={x.code} onPress={()=>onSearch('doctors',x.name)} style={{backgroundColor:'#FFFFFF',borderRadius:14,padding:13,marginBottom:7,borderWidth:1,borderColor:C.line,flexDirection:'row',justifyContent:'space-between'}}><Text style={{color:C.primary,fontWeight:'800'}}>‹</Text><Text style={{color:C.ink,fontWeight:'800'}}>{x.name}</Text></Pressable>):<Text style={{color:C.muted,textAlign:'right'}}>ستظهر الاختصاصات عند توفر بياناتها.</Text>}
-  <Text style={{fontSize:19,fontWeight:'900',color:C.ink,textAlign:'right',marginTop:12,marginBottom:8}}>المختبرات والفحوصات</Text>
-  {busy?<Loading/>:cats?.diagnostics?.length?cats.diagnostics.slice(0,6).map(x=><Pressable key={x.code} onPress={()=>onSearch('facilities',x.name)} style={{backgroundColor:'#FFFFFF',borderRadius:14,padding:13,marginBottom:7,borderWidth:1,borderColor:C.line,flexDirection:'row',justifyContent:'space-between'}}><Text style={{color:C.primary,fontWeight:'800'}}>‹</Text><Text style={{color:C.ink,fontWeight:'800'}}>{x.name}</Text></Pressable>):<Text style={{color:C.muted,textAlign:'right',marginBottom:20}}>ابحث عن المختبر أو خدمة الفحص من الأقسام أعلاه.</Text>}
+  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:8}}><Text style={{fontSize:18,fontWeight:'900',color:C.ink}}>الاختصاصات الطبية</Text><Text style={{fontSize:12,color:C.primary,fontWeight:'800'}}>عرض الكل ({cats?.doctors?.length||38})</Text></View>
+  {busy?<Loading/>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9,paddingBottom:18,flexDirection:'row-reverse'}}>{(cats?.doctors||[]).slice(0,12).map((item,index)=><Pressable key={item.code} onPress={()=>onSearch('doctors',item.name)} style={{width:112,minHeight:105,backgroundColor:C.white,borderWidth:1,borderColor:C.line,borderRadius:17,alignItems:'center',justifyContent:'center',padding:9}}><View style={{width:43,height:43,borderRadius:14,backgroundColor:C.soft,alignItems:'center',justifyContent:'center'}}><MaterialCommunityIcons name={['baby-face-outline','heart-pulse','stethoscope','eye-outline','brain','bone','tooth-outline','ear-hearing'][index%8] as any} size={25} color={C.primary}/></View><Text numberOfLines={2} style={{fontSize:12,fontWeight:'800',color:C.ink,textAlign:'center',marginTop:7}}>{item.name}</Text></Pressable>)}</ScrollView>}
+  <Text style={{fontSize:18,fontWeight:'900',color:C.ink,textAlign:'right',marginBottom:8}}>الفحوصات والتصوير</Text>
+  {busy?<Loading/>:cats?.diagnostics?.length?cats.diagnostics.slice(0,6).map(item=><Pressable key={item.code} onPress={()=>onSearch('facilities',item.name)} style={{backgroundColor:C.white,borderRadius:14,padding:12,marginBottom:7,borderWidth:1,borderColor:C.line,flexDirection:'row',justifyContent:'space-between'}}><Text style={{color:C.primary,fontWeight:'900'}}>‹</Text><Text style={{color:C.ink,fontWeight:'800'}}>{item.name}</Text></Pressable>):<Text style={{color:C.muted,textAlign:'right',marginBottom:18}}>ابحث عن خدمة الفحص من الأقسام أعلاه.</Text>}
  </Screen>;
 }

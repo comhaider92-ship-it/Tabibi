@@ -7,6 +7,7 @@ workflow = (root / ".github/workflows/tabibi-build.yml").read_text()
 main = (root / "src/main.ts").read_text()
 catalog = (root / "src/medical-directory/medical-directory.controller.ts").read_text()
 preview = (root / "mobile/src/PreviewApp.tsx").read_text()
+doctor_profile = (root / "mobile/src/screens/DoctorProfileScreen.tsx").read_text()
 
 checks = {
     "OTP attempt counter uses conditional atomic increment": 'attempts < :max' in otp and '"attempts" + 1' in otp,
@@ -23,6 +24,8 @@ checks = {
     "medical directory includes key missing subspecialties": all(x in catalog for x in ("neonatology", "pediatric-cardiology", "reproductive-medicine", "gastroenterology", "nephrology", "rheumatology", "hematology", "emergency-medicine", "anesthesiology", "neurosurgery", "vascular-surgery")),
     "preview exposes searchable full specialties page": "page==='specialties'" in preview and "عرض الكل ({specialties.length})" in preview and "ابحث باسم الاختصاص" in preview,
     "preview specialty catalog matches expanded directory": all(x in preview for x in ("حديثو الولادة والخدّج", "عقم وأطفال الأنابيب", "أمراض الكلى", "أمراض الدم", "طب الطوارئ", "التخدير والعناية المركزة", "جراحة الأوعية الدموية")),
+    "doctor profile loads specialty options from public catalog": "api.categories().then(data=>setSpecialties(data.doctors||[]))" in doctor_profile,
+    "doctor specialty selector is searchable by scrolling and selectable": "اختيار الاختصاص الطبي" in doctor_profile and "<ScrollView style={{maxHeight:300" in doctor_profile and "setSpecialty(item.name)" in doctor_profile,
 }
 for name, passed in checks.items():
     print(("PASS" if passed else "FAIL") + " - " + name)

@@ -2,12 +2,12 @@ import React,{useCallback,useEffect,useState} from 'react';
 import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Field, Heading, Item, Loading, Body, Action } from '../components/UI';
-import { api } from '../api/client';
+import { api } from '../api/client';\nimport { useFocusEffect } from '@react-navigation/native';
 
 const normalizeRows=(value:any):any[]=>Array.isArray(value)?value:Array.isArray(value?.items)?value.items:[];
 export function SearchScreen({kind,initial,onSelect,onAdTarget}:{kind:'doctors'|'facilities';initial:string;onSelect:(item:any)=>void;onAdTarget:(ad:any)=>void}){
  const [q,setQ]=useState(initial);const [city,setCity]=useState('');const [rows,setRows]=useState<any[]>([]);const [total,setTotal]=useState<number|null>(null);const [busy,setBusy]=useState(true);const [searched,setSearched]=useState(false);const [ad,setAd]=useState<any>(null);
- const run=useCallback(async(searchText=q,cityName=city)=>{setBusy(true);setSearched(true);try{const result:any=kind==='doctors'?await api.doctors(searchText,cityName.trim()||undefined):await api.facilities(searchText,cityName.trim()||undefined);const list=normalizeRows(result);setRows(list);setTotal(kind==='doctors'&&result?.pagination?.total!==undefined?result.pagination.total:list.length);}catch(e){setRows([]);setTotal(null);Alert.alert('تعذر البحث',e instanceof Error?e.message:'حدث خطأ');}finally{setBusy(false);}},[kind,q,city]);
+ const run=useCallback(async(searchText:string,cityName:string)=>{setBusy(true);setSearched(true);try{const result:any=kind==='doctors'?await api.doctors(searchText,cityName.trim()||undefined):await api.facilities(searchText,cityName.trim()||undefined);const list=normalizeRows(result);setRows(list);setTotal(kind==='doctors'&&result?.pagination?.total!==undefined?result.pagination.total:list.length);}catch(e){setRows([]);setTotal(null);Alert.alert('تعذر البحث',e instanceof Error?e.message:'حدث خطأ');}finally{setBusy(false);}},[kind,q,city]);
  useEffect(()=>{setQ(initial);setCity('');setRows([]);setSearched(false);run(initial,'');},[kind,initial]);
  useEffect(()=>{let alive=true;setAd(null);api.publicAds('search').then(items=>{if(alive){const first=items?.[0];if(first){setAd(first);api.recordAdImpression(first.id).catch(()=>{});}}}).catch(()=>{});return()=>{alive=false;};},[kind]);
  const openAd=async()=>{if(!ad)return;try{await api.recordAdClick(ad.id);if(ad.targetType&&ad.targetType!=='none'&&ad.targetId){onAdTarget(ad);return;}if(ad.targetUrl)await Linking.openURL(ad.targetUrl);}catch{Alert.alert('تعذر فتح الإعلان','تحقق من رابط الإعلان.');}};

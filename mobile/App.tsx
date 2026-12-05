@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {PreviewApp} from './src/PreviewApp';
 import {ActivityIndicator,View,Text,Pressable} from 'react-native';
-import {NavigationContainer} from '@react-navigation/native';
+import {NavigationContainer,createNavigationContainerRef} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {LoginScreen} from './src/screens/LoginScreen';
 import {HomeScreen} from './src/screens/HomeScreen';
@@ -11,6 +11,8 @@ import {BookingScreen} from './src/screens/BookingScreen';
 import {BookingsScreen} from './src/screens/BookingsScreen';
 import {PatientProfileScreen} from './src/screens/PatientProfileScreen';
 import {PatientHealthFileScreen} from './src/screens/PatientHealthFileScreen';
+import {MoreScreen} from './src/screens/MoreScreen';
+import {PatientNavigationContext} from './src/components/Screen';
 import {AccountSecurityScreen} from './src/screens/AccountSecurityScreen';
 import {DoctorDashboardScreen,OwnerDashboardScreen} from './src/screens/ProviderDashboardScreen';
 import {ScheduleManagementScreen} from './src/screens/ScheduleManagementScreen';
@@ -31,13 +33,14 @@ import {NotificationHeaderButton} from './src/components/NotificationHeaderButto
 import {api,restoreAccessToken,setAccessToken} from './src/api/client';
 import {registerPushDevice} from './src/notifications/registerPush';
 const Stack=createNativeStackNavigator();
+const navigationRef=createNavigationContainerRef<any>();
 function LiveApp(){
- const [role,setRole]=useState<string|null>(null);const [ready,setReady]=useState(false);const [pushDeviceId,setPushDeviceId]=useState<string|null>(null);const [kind,setKind]=useState<'doctors'|'facilities'>('doctors');const [query,setQuery]=useState('');const [selected,setSelected]=useState<any>(null);
+ const [role,setRole]=useState<string|null>(null);const [ready,setReady]=useState(false);const [activeRoute,setActiveRoute]=useState('Home');const [pushDeviceId,setPushDeviceId]=useState<string|null>(null);const [kind,setKind]=useState<'doctors'|'facilities'>('doctors');const [query,setQuery]=useState('');const [selected,setSelected]=useState<any>(null);
  React.useEffect(()=>{let alive=true;(async()=>{try{const token=await restoreAccessToken();if(token){const user=await api.me();if(alive&&['patient','doctor','owner'].includes(user.role))setRole(user.role);else await setAccessToken(null);}}catch{await setAccessToken(null);}finally{if(alive)setReady(true);}})();return()=>{alive=false;};},[]);
  React.useEffect(()=>{let alive=true;if(role){registerPushDevice().then(id=>{if(alive&&id)setPushDeviceId(id);}).catch(()=>{});}return()=>{alive=false;};},[role]);
  const logout=async()=>{if(pushDeviceId)await api.removePushDevice(pushDeviceId).catch(()=>{});setPushDeviceId(null);await setAccessToken(null);setRole(null);};
  if(!ready)return <View style={{flex:1,alignItems:'center',justifyContent:'center',backgroundColor:'#F6F8FB'}}><ActivityIndicator size="large" color="#59658F"/><Text style={{marginTop:12,color:'#6D778B'}}>جارٍ تجهيز طبيبي...</Text></View>;
- return <NavigationContainer><Stack.Navigator screenOptions={{headerTitleAlign:'center',headerTintColor:'#59658F'}}>
+ return <NavigationContainer ref={navigationRef} onReady={()=>setActiveRoute(navigationRef.getCurrentRoute()?.name||'Home')} onStateChange={()=>setActiveRoute(navigationRef.getCurrentRoute()?.name||'Home')}><PatientNavigationContext.Provider value={role==='patient'?{navigationRef,activeRoute}:null}><Stack.Navigator screenOptions={{headerTitleAlign:'center',headerTintColor:'#59658F'}}> 
  {!role?<Stack.Screen name="Login" options={{title:'تسجيل الدخول'}}>{()=> <LoginScreen onLogin={setRole}/>}</Stack.Screen>:role==='doctor'?<>
   <Stack.Screen name="DoctorDashboard" options={{title:'لوحة الطبيب',headerRight:({tintColor,navigation}:any)=> <View style={{flexDirection:'row',alignItems:'center',gap:14}}><NotificationHeaderButton navigation={navigation} color={tintColor||'#59658F'}/><Pressable onPress={()=>navigation.navigate('AccountSecurity' as never)}><Text style={{color:tintColor||'#59658F',fontWeight:'700'}}>الأمان</Text></Pressable><Pressable onPress={logout}><Text style={{color:tintColor||'#59658F',fontWeight:'700'}}>خروج</Text></Pressable></View>}}>{({navigation})=> <DoctorDashboardScreen onManageSchedule={()=>navigation.navigate('Schedule' as never)} onManageProfile={()=>navigation.navigate('DoctorProfile' as never)} onManageSubscription={()=>navigation.navigate('DoctorSubscription' as never)}/>}</Stack.Screen>
   <Stack.Screen name="AccountSecurity" options={{title:'أمان الحساب'}}>{()=> <AccountSecurityScreen onLogout={logout}/>}</Stack.Screen>
@@ -69,8 +72,10 @@ function LiveApp(){
   <Stack.Screen name="Bookings" options={{title:'حجوزاتي'}}>{()=> <BookingsScreen/>}</Stack.Screen>
   <Stack.Screen name="PatientHealthFile" component={PatientHealthFileScreen} options={{title:'ملفي الصحي'}}/>
   <Stack.Screen name="PatientProfile" options={{title:'ملفي الشخصي'}}>{()=> <PatientProfileScreen onLogout={logout}/>}</Stack.Screen>
+  <Stack.Screen name="More" options={{title:'المزيد'}}>{({navigation})=><MoreScreen onHealthFile={()=>navigation.navigate('PatientHealthFile' as never)} onSecurity={()=>navigation.navigate('AccountSecurity' as never)} onLogout={logout}/>}</Stack.Screen>
+  <Stack.Screen name="AccountSecurity" options={{title:'أمان الحساب'}}>{()=> <AccountSecurityScreen onLogout={logout}/>}</Stack.Screen>
  </>}
- </Stack.Navigator></NavigationContainer>;
+ </Stack.Navigator></PatientNavigationContext.Provider></NavigationContainer>;
 }
 
 

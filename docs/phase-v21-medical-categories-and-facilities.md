@@ -10,8 +10,8 @@
 ## Expanded patient preview
 - The standalone preview now shows a searchable full-specialties page and a count shortcut from the patient home screen.
 - The production patient home screen continues to load the grouped catalog from the public API, so the expanded backend list is the source of truth.
-- Doctor profile editing now provides a searchable, scrollable specialty picker backed by the same public catalog; doctors select a standardized specialty rather than entering the main specialty as free text.
-- The standalone preview's doctor registration uses the same 38-item catalog with in-list search, keeping the test journey aligned with the actual profile screen.
+- Doctor profile editing now provides a searchable, scrollable specialty picker backed by the public catalog, while also allowing the doctor to type a custom specialty manually; either method is accepted.
+- The standalone preview's doctor registration offers the same two paths: select from the 38-item list or type a custom specialty.
 
 ## Diagnostic facilities
 - Added facility profiles, facility services, and patient facility booking requests.

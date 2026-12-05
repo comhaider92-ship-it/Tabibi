@@ -1,6 +1,6 @@
 import React from 'react';
 import {ActivityIndicator,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
-const C={ink:'#142D42',muted:'#708294',teal:'#087E8B',mint:'#E8F6F4',line:'#E5EDF1',white:'#FFFFFF',gold:'#F4B860'};
+const C={ink:'#142D42',muted:'#708294',teal:'#59658F',mint:'#EEF0F6',line:'#E5EDF1',white:'#FFFFFF',gold:'#F4B860'};
 export function Heading({children}:{children:React.ReactNode}){return <Text style={s.heading}>{children}</Text>}
 export function Body({children}:{children:React.ReactNode}){return <Text style={s.body}>{children}</Text>}
 export function Field(props:React.ComponentProps<typeof TextInput>){return <TextInput placeholderTextColor="#9AAAB8" textAlign="right" style={s.field} {...props}/>}

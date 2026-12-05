@@ -32,9 +32,9 @@ export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onNotific
  },[]);
  const openAd=async()=>{if(!ad)return;try{await api.recordAdClick(ad.id);if(ad.targetType&&ad.targetType!=='none'&&ad.targetId){onAdTarget(ad);return;}if(ad.targetUrl)await Linking.openURL(ad.targetUrl);}catch{Alert.alert('تعذر فتح الإعلان','تحقق من اتصال الإنترنت أو رابط الإعلان.');}};
  const search=()=>onSearch('doctors',q.trim());
- const Tile=({item,index}:{item:typeof services[number];index:number})=><Pressable key={item.title} accessibilityRole="button" accessibilityLabel={`فتح خدمة ${item.title}`} onPress={()=>onSearch(item.title==='الأطباء'?'doctors':'facilities',item.query)} style={{width:'23.7%',minHeight:112,backgroundColor:index%2===0?C.soft:C.pale,borderRadius:18,borderWidth:1,borderColor:C.line,alignItems:'center',justifyContent:'center',padding:6,marginBottom:10}}>
-   <View style={{width:51,height:51,borderRadius:17,backgroundColor:C.white,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#E4EBF3'}}><MaterialCommunityIcons name={item.icon as any} size={31} color={C.primary}/></View>
-   <Text style={{fontSize:12,fontWeight:'900',color:C.ink,textAlign:'center',marginTop:7}}>{item.title}</Text>
+ const Tile=({item,index}:{item:typeof services[number];index:number})=><Pressable key={item.title} accessibilityRole="button" accessibilityLabel={`فتح خدمة ${item.title}`} onPress={()=>onSearch(item.title==='الأطباء'?'doctors':'facilities',item.query)} style={{width:'23.7%',minHeight:92,backgroundColor:index%2===0?C.soft:C.pale,borderRadius:15,borderWidth:1,borderColor:C.line,alignItems:'center',justifyContent:'center',padding:5,marginBottom:7}}>
+   <View style={{width:41,height:41,borderRadius:13,backgroundColor:C.white,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:C.line}}><MaterialCommunityIcons name={item.icon as any} size={25} color={C.primary}/></View>
+   <Text style={{fontSize:11,fontWeight:'900',color:C.ink,textAlign:'center',marginTop:5}}>{item.title}</Text>
   </Pressable>;
  return <Screen style={{paddingHorizontal:16,paddingTop:10,backgroundColor:'#FFF8F8'}}>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>

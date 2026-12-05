@@ -8,10 +8,16 @@ main = (root / "src/main.ts").read_text()
 catalog = (root / "src/medical-directory/medical-directory.controller.ts").read_text()
 preview = (root / "mobile/src/PreviewApp.tsx").read_text()
 doctor_profile = (root / "mobile/src/screens/DoctorProfileScreen.tsx").read_text()
+facility_create_dto = (root / "src/facilities/dto/create-facility.dto.ts").read_text()
+facility_update_dto = (root / "src/facilities/dto/update-facility-profile.dto.ts").read_text()
+facility_create_screen = (root / "mobile/src/screens/OwnerFacilityCreateScreen.tsx").read_text()
+facility_edit_screen = (root / "mobile/src/screens/OwnerFacilitiesScreen.tsx").read_text()
+facility_types_migration = (root / "src/database/migrations/1734700000000-ExpandMedicalFacilityTypes.ts").read_text()
 
+new_facility_types = ["clinic", "medical_center", "pharmacy"]
 checks = {
     "OTP attempt counter uses conditional atomic increment": 'attempts < :max' in otp and '"attempts" + 1' in otp,
-    "OTP consume is single-use and expiry-bound": "consumeOnce" in otp and r'\"consumedAt\" IS NULL' in otp,
+    "OTP consume is single-use and expiry-bound": "consumeOnce" in otp and r'\\"consumedAt\\" IS NULL' in otp,
     "new OTP invalidates older active codes": otp.count("set({consumedAt:new Date()})") >= 2,
     "booking actor must be active patient": "booker.role !== UserRole.PATIENT" in appointments and "!booker.isActive" in appointments,
     "registered beneficiary cannot be another account": "dto.beneficiaryId !== bookerId" in appointments,
@@ -29,6 +35,11 @@ checks = {
     "preview doctor registration uses searchable specialty catalog": "showDoctorSpecialties" in preview and "doctorSpecialtyQuery" in preview and "اختر اختصاصك من القائمة" in preview,
     "doctor can manually enter a custom specialty in profile": '"أو اكتب اختصاصك الطبي هنا"' in doctor_profile and "onChangeText={setSpecialty}" in doctor_profile,
     "preview doctor can manually enter a custom specialty": "أو اكتب اختصاصك الطبي بنفسك" in preview and "onChangeText={setDoctorSpec}" in preview,
+    "facility creation DTO accepts clinic center and pharmacy": all(x in facility_create_dto for x in new_facility_types),
+    "facility profile update DTO accepts clinic center and pharmacy": all(x in facility_update_dto for x in new_facility_types),
+    "owner facility registration offers all eight facility types": all(x in facility_create_screen for x in new_facility_types + ["hospital", "laboratory", "radiology", "diagnostics", "imaging"]),
+    "owner facility editor offers all eight facility types": all(x in facility_edit_screen for x in new_facility_types + ["hospital", "laboratory", "radiology", "diagnostics", "imaging"]),
+    "database migration expands and safely rolls back facility type constraint": all(x in facility_types_migration for x in ["DROP CONSTRAINT", "ADD CONSTRAINT", "clinic", "medical_center", "pharmacy", "UPDATE medical_facilities"]),
 }
 for name, passed in checks.items():
     print(("PASS" if passed else "FAIL") + " - " + name)

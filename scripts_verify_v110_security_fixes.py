@@ -17,7 +17,7 @@ facility_types_migration = (root / "src/database/migrations/1734700000000-Expand
 new_facility_types = ["clinic", "medical_center", "pharmacy"]
 checks = {
     "OTP attempt counter uses conditional atomic increment": 'attempts < :max' in otp and '"attempts" + 1' in otp,
-    "OTP consume is single-use and expiry-bound": "consumeOnce" in otp and r'\"consumedAt\" IS NULL' in otp,
+    "OTP consume is single-use and expiry-bound": "consumeOnce" in otp and '"consumedAt" IS NULL' in otp,
     "new OTP invalidates older active codes": otp.count("set({consumedAt:new Date()})") >= 2,
     "booking actor must be active patient": "booker.role !== UserRole.PATIENT" in appointments and "!booker.isActive" in appointments,
     "registered beneficiary cannot be another account": "dto.beneficiaryId !== bookerId" in appointments,

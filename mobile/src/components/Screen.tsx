@@ -13,7 +13,7 @@ export function PatientBottomNav(){
   {name:'Notifications',label:'الإشعارات',icon:'bell-outline'},
   {name:'PatientProfile',label:'حسابي',icon:'account-circle-outline'},
   {name:'More',label:'المزيد',icon:'dots-horizontal-circle-outline'},
- ];
+ ] as const;
  const active=nav.activeRoute==='PatientHealthFile'||nav.activeRoute==='AccountSecurity'?'More':nav.activeRoute;
  return <View style={styles.nav}>{items.map(item=>{
   const selected=active===item.name;

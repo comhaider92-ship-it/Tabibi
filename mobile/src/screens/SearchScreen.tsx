@@ -2,7 +2,8 @@ import React,{useCallback,useEffect,useState} from 'react';
 import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Field, Heading, Item, Loading, Body, Action } from '../components/UI';
-import { api } from '../api/client';\nimport { useFocusEffect } from '@react-navigation/native';
+import { api } from '../api/client';
+import { useFocusEffect } from '@react-navigation/native';
 
 const normalizeRows=(value:any):any[]=>Array.isArray(value)?value:Array.isArray(value?.items)?value.items:[];
 export function SearchScreen({kind,initial,onSelect,onAdTarget}:{kind:'doctors'|'facilities';initial:string;onSelect:(item:any)=>void;onAdTarget:(ad:any)=>void}){

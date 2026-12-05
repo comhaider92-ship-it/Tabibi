@@ -15,6 +15,8 @@ checks = {
     "CI default repository permission is read-only": "permissions:\\n  contents: read" in workflow,
     "CI uses committed lockfiles": workflow.count("npm ci --no-audit --no-fund") >= 2,
     "response security headers are enabled": all(x in main for x in ("nosniff", "Referrer-Policy", "X-Frame-Options")),
+    "patient home exposes hospitals, clinics, labs and imaging services": all(x in (root / "mobile/src/screens/HomeScreen.tsx").read_text() for x in ("المستشفيات", "العيادات", "المختبرات", "الأشعة", "الرنين المغناطيسي", "المفراس CT", "السونار")),
+    "patient home uses accessible service actions": 'accessibilityRole="button"' in (root / "mobile/src/screens/HomeScreen.tsx").read_text(),
 }
 for name, passed in checks.items():
     print(("PASS" if passed else "FAIL") + " - " + name)

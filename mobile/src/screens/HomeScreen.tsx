@@ -12,7 +12,7 @@ const services=[
  {title:'الرنين المغناطيسي',query:'رنين مغناطيسي',icon:'magnet'},
  {title:'الأطباء',query:'طبيب',icon:'doctor'},
  {title:'المختبرات',query:'مختبر',icon:'microscope'},
- {title:'المفراس',query:'مفراس CT',icon:'monitor'},
+ {title:'المفراس CT',query:'مفراس CT',icon:'monitor'},
  {title:'المراكز',query:'مركز طبي',icon:'hospital'},
  {title:'المستشفيات',query:'مستشفى',icon:'hospital-building'},
  {title:'العيادات',query:'عيادة',icon:'hospital-building'},

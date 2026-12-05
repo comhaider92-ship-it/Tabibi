@@ -7,6 +7,8 @@ permissions:
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -69,7 +71,7 @@ jobs:
           cd ..
       - name: Create complete source archive
         run: |
-          rm -f TABIBI_v109_FIXED.zip
+          rm -f TABIBI_v110_PREVIEW.zip
           find . -type f \
             ! -path './.git/*' \
             ! -path '*/node_modules/*' \
@@ -79,11 +81,11 @@ jobs:
             ! -path './build/*' \
             ! -name '*.zip' \
             ! -name '.env' \
-            -print0 | xargs -0 zip -q TABIBI_v109_FIXED.zip
+            -print0 | xargs -0 zip -q TABIBI_v110_PREVIEW.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: tabibi-v110-security-hardened
-          path: TABIBI_v109_FIXED.zip
+          name: tabibi-v110-preview
+          path: TABIBI_v110_PREVIEW.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -95,8 +97,6 @@ jobs:
         working-directory: mobile
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 20

@@ -25,7 +25,8 @@ checks = {
     "preview exposes searchable full specialties page": "page==='specialties'" in preview and "عرض الكل ({specialties.length})" in preview and "ابحث باسم الاختصاص" in preview,
     "preview specialty catalog matches expanded directory": all(x in preview for x in ("حديثو الولادة والخدّج", "عقم وأطفال الأنابيب", "أمراض الكلى", "أمراض الدم", "طب الطوارئ", "التخدير والعناية المركزة", "جراحة الأوعية الدموية")),
     "doctor profile loads specialty options from public catalog": "api.categories().then(data=>setSpecialties(data.doctors||[]))" in doctor_profile,
-    "doctor specialty selector is searchable by scrolling and selectable": "اختيار الاختصاص الطبي" in doctor_profile and "<ScrollView style={{maxHeight:300" in doctor_profile and "setSpecialty(item.name)" in doctor_profile,
+    "doctor specialty selector is searchable by scrolling and selectable": "اختيار الاختصاص الطبي" in doctor_profile and "specialtySearch" in doctor_profile and "maxHeight:280" in doctor_profile and "setSpecialty(item.name)" in doctor_profile,
+    "preview doctor registration uses searchable specialty catalog": "showDoctorSpecialties" in preview and "doctorSpecialtyQuery" in preview and "اختر اختصاصك من القائمة" in preview,
 }
 for name, passed in checks.items():
     print(("PASS" if passed else "FAIL") + " - " + name)

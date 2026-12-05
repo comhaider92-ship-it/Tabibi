@@ -27,6 +27,7 @@ export class DoctorsService {
   ) {}
 
   async saveMyProfile(userId: string, dto: UpsertDoctorProfileDto) {
+    if ((dto.latitude == null) !== (dto.longitude == null)) throw new BadRequestException('أدخل خط العرض وخط الطول معاً لتحديد الموقع بدقة');
     const user = await this.users.findById(userId);
     if (!user || user.role !== UserRole.DOCTOR) throw new ForbiddenException('هذا الحساب ليس حساب طبيب');
     if (dto.photoUrl !== undefined) {

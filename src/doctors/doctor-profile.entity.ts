@@ -26,6 +26,8 @@ export class DoctorProfile {
   @Column({ type: 'varchar', length: 80 }) city: string;
   @Column({ type: 'varchar', length: 32, nullable: true }) contactPhone: string | null;
   @Column({ type: 'text', nullable: true }) photoUrl: string | null;
+  @Column({ type: 'numeric', precision: 10, scale: 7, nullable: true }) latitude: number | null;
+  @Column({ type: 'numeric', precision: 10, scale: 7, nullable: true }) longitude: number | null;
   @Column({ type: 'varchar', length: 16, default: DoctorProfileStatus.DRAFT }) status: DoctorProfileStatus;
   @Column({ type: 'text', nullable: true }) reviewNote: string | null;
   @Column({ type: 'uuid', nullable: true }) reviewedBy: string | null;

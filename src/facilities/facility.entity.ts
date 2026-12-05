@@ -12,6 +12,8 @@ export class MedicalFacility {
  @Column({type:'varchar',length:32,nullable:true}) phone:string|null;
  @Column({type:'text',nullable:true}) description:string|null;
  @Column({type:'text',nullable:true}) imageUrl:string|null;
+ @Column({type:'numeric',precision:10,scale:7,nullable:true}) latitude:number|null;
+ @Column({type:'numeric',precision:10,scale:7,nullable:true}) longitude:number|null;
  @Column({type:'varchar',length:16,default:FacilityStatus.PENDING}) status:FacilityStatus;
  @CreateDateColumn({type:'timestamptz'}) createdAt:Date;
  @UpdateDateColumn({type:'timestamptz'}) updatedAt:Date;

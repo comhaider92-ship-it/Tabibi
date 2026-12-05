@@ -2,10 +2,12 @@ name: Tabibi build verification
 # Rebuild Android demo after aligning Expo SDK 52 native modules
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -21,7 +23,7 @@ jobs:
         with:
           python-version: '3.x'
       - name: Install backend dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Build backend
         run: npm run build
       - name: Check database migration readiness
@@ -31,6 +33,7 @@ jobs:
           for version in 100 101 102 103 104 105 106 107 108; do
             python scripts_verify_v${version}.py
           done
+          python scripts_verify_v110_security_fixes.py
 
   mobile:
     runs-on: ubuntu-latest
@@ -57,13 +60,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Generate reviewed npm lockfiles
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          cd mobile
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          cd ..
-      - name: Verify clean installs from lockfiles
+      - name: Verify clean installs from committed lockfiles
         run: |
           npm ci --no-audit --no-fund
           npm run build
@@ -72,18 +69,9 @@ jobs:
           npm run typecheck
           npx expo config --type public
           cd ..
-      - name: Commit reproducible dependency lockfiles
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json mobile/package-lock.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Add verified npm lockfiles"
-            git push origin HEAD:main
-          fi
       - name: Create complete source archive
         run: |
-          rm -f TABIBI_v109_FIXED.zip
+          rm -f TABIBI_v110_PREVIEW.zip
           find . -type f \
             ! -path './.git/*' \
             ! -path '*/node_modules/*' \
@@ -93,11 +81,11 @@ jobs:
             ! -path './build/*' \
             ! -name '*.zip' \
             ! -name '.env' \
-            -print0 | xargs -0 zip -q TABIBI_v109_FIXED.zip
+            -print0 | xargs -0 zip -q TABIBI_v110_PREVIEW.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: tabibi-v109-fixed
-          path: TABIBI_v109_FIXED.zip
+          name: tabibi-v110-preview
+          path: TABIBI_v110_PREVIEW.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -109,8 +97,6 @@ jobs:
         working-directory: mobile
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 20

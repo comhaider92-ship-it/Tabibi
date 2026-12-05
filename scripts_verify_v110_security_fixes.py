@@ -5,6 +5,8 @@ otp = (root / "src/auth/otp.service.ts").read_text()
 appointments = (root / "src/appointments/appointments.service.ts").read_text()
 workflow = (root / ".github/workflows/tabibi-build.yml").read_text()
 main = (root / "src/main.ts").read_text()
+catalog = (root / "src/medical-directory/medical-directory.controller.ts").read_text()
+preview = (root / "mobile/src/PreviewApp.tsx").read_text()
 
 checks = {
     "OTP attempt counter uses conditional atomic increment": 'attempts < :max' in otp and '"attempts" + 1' in otp,
@@ -17,6 +19,10 @@ checks = {
     "response security headers are enabled": all(x in main for x in ("nosniff", "Referrer-Policy", "X-Frame-Options")),
     "patient home exposes hospitals, clinics, labs and imaging services": all(x in (root / "mobile/src/screens/HomeScreen.tsx").read_text() for x in ("المستشفيات", "العيادات", "المختبرات", "الأشعة", "الرنين المغناطيسي", "المفراس CT", "السونار")),
     "patient home uses accessible service actions": 'accessibilityRole="button"' in (root / "mobile/src/screens/HomeScreen.tsx").read_text(),
+    "medical directory contains at least 35 doctor specialties": catalog.count("group:'doctors'") >= 35,
+    "medical directory includes key missing subspecialties": all(x in catalog for x in ("neonatology", "pediatric-cardiology", "reproductive-medicine", "gastroenterology", "nephrology", "rheumatology", "hematology", "emergency-medicine", "anesthesiology", "neurosurgery", "vascular-surgery")),
+    "preview exposes searchable full specialties page": "page==='specialties'" in preview and "عرض الكل ({specialties.length})" in preview and "ابحث باسم الاختصاص" in preview,
+    "preview specialty catalog matches expanded directory": all(x in preview for x in ("حديثو الولادة والخدّج", "عقم وأطفال الأنابيب", "أمراض الكلى", "أمراض الدم", "طب الطوارئ", "التخدير والعناية المركزة", "جراحة الأوعية الدموية")),
 }
 for name, passed in checks.items():
     print(("PASS" if passed else "FAIL") + " - " + name)

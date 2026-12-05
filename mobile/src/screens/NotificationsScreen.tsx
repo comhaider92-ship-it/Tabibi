@@ -2,6 +2,7 @@ import React,{useCallback,useMemo,useState} from 'react';
 import {useFocusEffect} from '@react-navigation/native';
 import {ActivityIndicator,Alert,Pressable,RefreshControl,ScrollView,Text,TextInput,View} from 'react-native';
 import {api} from '../api/client';
+import {PatientBottomNav} from '../components/Screen';
 
 type Filter='all'|'unread'|'appointments'|'messages'|'system';
 type NotificationRow={id:string;type:string;title:string;body:string;createdAt:string;isRead:boolean;appointmentId?:string|null;data?:Record<string,any>};
@@ -25,7 +26,7 @@ export function NotificationsScreen({role,onOpenRelated}:{role:'patient'|'doctor
  const markAll=async()=>{try{await api.markAllNotificationsRead();setRows(old=>old.map(x=>({...x,isRead:true})));setUnread(0);}catch(e){Alert.alert('تعذر تحديث الإشعارات',e instanceof Error?e.message:'حدث خطأ');}};
  const open=async(item:NotificationRow)=>{if(opening)return;setOpening(item.id);try{if(!item.isRead){await api.markNotificationRead(item.id);setRows(old=>old.map(x=>x.id===item.id?{...x,isRead:true}:x));setUnread(old=>Math.max(0,old-1));}if(hasDestination(item))onOpenRelated(item);}catch(e){Alert.alert('تعذر فتح الإشعار',e instanceof Error?e.message:'حدث خطأ');}finally{setOpening(null);}};
  const filters:{key:Filter;label:string}[]=[{key:'all',label:'الكل'},{key:'unread',label:`غير مقروء (${unread})`},{key:'appointments',label:'الحجوزات'},{key:'messages',label:'الرسائل'},{key:'system',label:'الحساب'}];
- return <ScrollView style={{flex:1,backgroundColor:palette.bg}} contentContainerStyle={{padding:18,paddingBottom:40}} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>{setRefreshing(true);load();}} tintColor={palette.teal}/> }>
+ return <View style={{flex:1}}><ScrollView style={{flex:1,backgroundColor:palette.bg}} contentContainerStyle={{padding:18,paddingBottom:40}} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>{setRefreshing(true);load();}} tintColor={palette.teal}/> }>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:5}}><Text style={{fontSize:23,fontWeight:'900',color:palette.ink}}>مركز الإشعارات الذكي</Text><View style={{backgroundColor:palette.teal,borderRadius:18,paddingHorizontal:11,paddingVertical:6}}><Text style={{color:'#fff',fontWeight:'800'}}>{unread} جديد</Text></View></View>
   <Text style={{textAlign:'right',color:palette.muted,lineHeight:23,marginBottom:13}}>تنبيهات الحجوزات والرسائل وتحديثات الحساب، مرتبة لتصل إلى المهم بسرعة. الإشعارات غير المقروءة: {unread}</Text>
   <TextInput value={search} onChangeText={setSearch} placeholder="ابحث في الإشعارات..." placeholderTextColor="#8290A3" textAlign="right" style={{backgroundColor:'#fff',borderWidth:1,borderColor:palette.line,borderRadius:12,padding:13,fontSize:15,color:palette.ink,marginBottom:11}}/>
@@ -37,5 +38,5 @@ export function NotificationsScreen({role,onOpenRelated}:{role:'patient'|'doctor
    <Pressable disabled={opening===item.id} onPress={()=>open(item)} style={{backgroundColor:hasDestination(item)?palette.teal:'#EEF3F6',borderRadius:10,padding:11,alignItems:'center',marginTop:10}}><Text style={{fontWeight:'800',color:hasDestination(item)?'#fff':palette.ink}}>{opening===item.id?'جارٍ الفتح...':hasDestination(item)?item.data?.messageId?'فتح المحادثة':item.data?.facilityBookingId||item.data?.bookingId?'عرض الحجز':'عرض التفاصيل':'تحديد كمقروء'}</Text></Pressable>
   </View>)}</View>)}
   <Text style={{textAlign:'center',fontSize:11,color:palette.muted,marginTop:15}}>المعروض {visible.length} من {rows.length} إشعار · يتم تحديث القائمة عند فتح المركز أو السحب للأسفل</Text>
- </ScrollView>;
+ </ScrollView><PatientBottomNav/></View>;
 }

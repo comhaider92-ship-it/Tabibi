@@ -1,12 +1,13 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { json } from 'express';
+import { json, type Express } from 'express';
 import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bodyParser: false });
   app.use(json({ limit: '14mb' }));
   // Trust only one explicitly configured reverse-proxy hop; never trust arbitrary forwarded headers.
-  app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
+  const expressApp = app.getHttpAdapter().getInstance() as Express;
+  expressApp.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
   app.use((_req: any, res: any, next: () => void) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');

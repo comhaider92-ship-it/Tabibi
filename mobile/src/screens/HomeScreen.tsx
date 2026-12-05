@@ -9,11 +9,13 @@ const C={ink:'#24364B',muted:'#718197',primary:'#49698D',deep:'#304E70',soft:'#E
 const services=[
  {title:'المستشفيات',query:'مستشفى',icon:'hospital-building'},
  {title:'الأطباء',query:'طبيب',icon:'doctor'},
+ {title:'العيادات',query:'عيادة',icon:'hospital-building'},
  {title:'المراكز الطبية',query:'مركز طبي',icon:'hospital'},
  {title:'المختبرات',query:'مختبر',icon:'microscope'},
  {title:'الأشعة والتصوير',query:'أشعة',icon:'radiology-box'},
  {title:'الرنين المغناطيسي',query:'رنين مغناطيسي',icon:'magnet'},
  {title:'المفراس CT',query:'مفراس CT',icon:'monitor'},
+ {title:'السونار',query:'سونار',icon:'ultrasound'},
  {title:'الصيدليات',query:'صيدلية',icon:'pill'},
 ];
 

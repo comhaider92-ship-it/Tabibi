@@ -1,9 +1,9 @@
 import React from 'react';
 import {ActivityIndicator,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
-const C={ink:'#142D42',muted:'#708294',teal:'#087E8B',mint:'#E8F6F4',line:'#E5EDF1',white:'#FFFFFF',gold:'#F4B860'};
+const C={ink:'#20364B',muted:'#71859A',teal:'#356A9A',mint:'#EAF2F8',line:'#DCE6EF',white:'#FFFFFF',gold:'#D9B36C'};
 export function Heading({children}:{children:React.ReactNode}){return <Text style={s.heading}>{children}</Text>}
 export function Body({children}:{children:React.ReactNode}){return <Text style={s.body}>{children}</Text>}
-export function Field(props:React.ComponentProps<typeof TextInput>){return <TextInput placeholderTextColor="#9AAAB8" textAlign="right" style={s.field} {...props}/>}
+export function Field(props:React.ComponentProps<typeof TextInput>){return <TextInput placeholderTextColor="#98A9B9" textAlign="right" style={s.field} {...props}/>}
 export function Action({title,onPress,disabled}:{title:string;onPress:()=>void;disabled?:boolean}){return <Pressable disabled={disabled} onPress={onPress} style={({pressed})=>[s.action,disabled&&{opacity:.5},pressed&&{opacity:.85}]}><Text style={s.actionText}>{title}</Text></Pressable>}
 export function Loading(){return <ActivityIndicator size="large" color={C.teal} style={{margin:24}}/>}
 export function Item({title,subtitle,onPress,icon}:{title:string;subtitle?:string;onPress?:()=>void;icon?:string}){return <Pressable onPress={onPress} style={({pressed})=>[s.item,pressed&&{opacity:.8}]}><View style={s.iconBox}><Text style={s.icon}>{icon||'✦'}</Text></View><View style={{flex:1}}><Text style={s.itemTitle}>{title}</Text>{!!subtitle&&<Text style={s.sub}>{subtitle}</Text>}</View><Text style={s.arrow}>‹</Text></Pressable>}

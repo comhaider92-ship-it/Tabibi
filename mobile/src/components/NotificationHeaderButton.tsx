@@ -3,7 +3,7 @@ import {Pressable,Text,View} from 'react-native';
 import {api} from '../api/client';
 
 /** Header entry that refreshes the signed-in account's unread count on navigation focus. */
-export function NotificationHeaderButton({navigation,color='#087E8B'}:{navigation:any;color?:string}){
+export function NotificationHeaderButton({navigation,color='#356A9A'}:{navigation:any;color?:string}){
  const [count,setCount]=useState(0);
  const refresh=useCallback(async()=>{try{const result=await api.unreadNotifications();setCount(Math.max(0,result.unreadCount||0));}catch{/* Keep navigation usable if notifications are temporarily unavailable. */}},[]);
  useEffect(()=>{refresh();const unsubscribe=navigation.addListener?.('focus',refresh);return()=>{if(typeof unsubscribe==='function')unsubscribe();};},[navigation,refresh]);

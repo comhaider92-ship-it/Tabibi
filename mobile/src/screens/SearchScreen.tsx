@@ -5,8 +5,9 @@ import { Field, Heading, Item, Loading, Body, Action } from '../components/UI';
 import { api } from '../api/client';
 
 const normalizeRows=(value:any):any[]=>Array.isArray(value)?value:Array.isArray(value?.items)?value.items:[];
-export function SearchScreen({kind,initial,session,onSelect,onAdTarget,onQueryChange}:{kind:'doctors'|'facilities';initial:string;session:number;onSelect:(item:any)=>void;onAdTarget:(ad:any)=>void;onQueryChange:(q:string)=>void}){
+export function SearchScreen({kind,initial,session,clearSpecialtyOnBack,onClearSpecialty,navigation,onSelect,onAdTarget,onQueryChange}:{kind:'doctors'|'facilities';initial:string;session:number;clearSpecialtyOnBack:boolean;onClearSpecialty:()=>void;navigation:any;onSelect:(item:any)=>void;onAdTarget:(ad:any)=>void;onQueryChange:(q:string)=>void}){
  const [q,setQ]=useState(initial);const [city,setCity]=useState('');const [rows,setRows]=useState<any[]>([]);const [total,setTotal]=useState<number|null>(null);const [busy,setBusy]=useState(true);const [searched,setSearched]=useState(false);const [ad,setAd]=useState<any>(null);
+ useEffect(()=>{const unsubscribe=navigation.addListener('beforeRemove',()=>{if(clearSpecialtyOnBack)onClearSpecialty();});return unsubscribe;},[navigation,clearSpecialtyOnBack,onClearSpecialty]);
  const run=useCallback(async(searchText=q,cityName=city)=>{setBusy(true);setSearched(true);try{const result:any=kind==='doctors'?await api.doctors(searchText,cityName.trim()||undefined):await api.facilities(searchText,cityName.trim()||undefined);const list=normalizeRows(result);setRows(list);setTotal(kind==='doctors'&&result?.pagination?.total!==undefined?result.pagination.total:list.length);}catch(e){setRows([]);setTotal(null);Alert.alert('تعذر البحث',e instanceof Error?e.message:'حدث خطأ');}finally{setBusy(false);}},[kind,q,city]);
  useEffect(()=>{setQ(initial);setCity('');setRows([]);setSearched(false);run(initial,'');},[kind,session]);
  useEffect(()=>{let alive=true;setAd(null);api.publicAds('search').then(items=>{if(alive){const first=items?.[0];if(first){setAd(first);api.recordAdImpression(first.id).catch(()=>{});}}}).catch(()=>{});return()=>{alive=false;};},[kind]);

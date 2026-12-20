@@ -3,6 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, DataSource, In, MoreThanOrEqual, QueryFailedError, Repository } from 'typeorm';
 import { MedicalFacility, FacilityStatus } from './facility.entity';
 import { FacilityService } from './facility-service.entity';
+import { FacilityPractitioner } from './facility-practitioner.entity';
+import { SaveFacilityPractitionerDto } from './dto/save-facility-practitioner.dto';
 import { FacilityBooking, FacilityBookingStatus } from './facility-booking.entity';
 import { FacilityAvailabilitySlot, FacilitySlotStatus } from './facility-slot.entity';
 import { CreateFacilityDto } from './dto/create-facility.dto';
@@ -34,6 +36,7 @@ export class FacilitiesService {
  constructor(
   @InjectRepository(MedicalFacility) private readonly facilities:Repository<MedicalFacility>,
   @InjectRepository(FacilityService) private readonly services:Repository<FacilityService>,
+  @InjectRepository(FacilityPractitioner) private readonly practitioners:Repository<FacilityPractitioner>,
   @InjectRepository(FacilityBooking) private readonly bookings:Repository<FacilityBooking>,
   @InjectRepository(FacilityAvailabilitySlot) private readonly slots:Repository<FacilityAvailabilitySlot>,
   private readonly dataSource:DataSource,
@@ -56,6 +59,28 @@ export class FacilitiesService {
   if(q) qb.andWhere(new Brackets(search=>search.where('f.name ILIKE :directorySearch',{directorySearch:`%${q}%`}).orWhere('s.name ILIKE :directorySearch')));
   return qb.distinct(true).orderBy('f.name','ASC').getMany();
  }
+
+ async publicPractitioners(facilityId:string){
+  const facility=await this.facilities.findOne({where:{id:facilityId,status:FacilityStatus.APPROVED}});
+  if(!facility) throw new NotFoundException('المنشأة غير متاحة');
+  return this.practitioners.find({where:{facilityId,isActive:true},order:{sortOrder:'ASC',fullName:'ASC'}});
+ }
+ async ownerPractitioners(ownerId:string,facilityId:string){
+  const facility=await this.ownedFacility(ownerId,facilityId);
+  return this.practitioners.find({where:{facilityId:facility.id},order:{sortOrder:'ASC',fullName:'ASC'}});
+ }
+ async addPractitioner(ownerId:string,facilityId:string,dto:SaveFacilityPractitionerDto){
+  const facility=await this.ownedFacility(ownerId,facilityId);
+  return this.practitioners.save(this.practitioners.create({facilityId:facility.id,fullName:dto.fullName.trim(),specialty:dto.specialty.trim(),consultationPriceIqd:dto.consultationPriceIqd??null,isActive:dto.isActive??true,sortOrder:dto.sortOrder??0}));
+ }
+ async updatePractitioner(ownerId:string,facilityId:string,practitionerId:string,dto:Partial<SaveFacilityPractitionerDto>){
+  const facility=await this.ownedFacility(ownerId,facilityId);
+  const practitioner=await this.practitioners.findOne({where:{id:practitionerId,facilityId:facility.id}});
+  if(!practitioner) throw new NotFoundException('الطبيب غير موجود ضمن هذه المنشأة');
+  Object.assign(practitioner,{...dto,fullName:dto.fullName?.trim()??practitioner.fullName,specialty:dto.specialty?.trim()??practitioner.specialty});
+  return this.practitioners.save(practitioner);
+ }
+
  async ownerServices(ownerId:string,facilityId:string){const facility=await this.ownedFacility(ownerId,facilityId);return this.services.find({where:{facilityId:facility.id},order:{name:'ASC'}});}
  async ownerWeeklySchedule(ownerId:string,facilityId:string,serviceId:string){const facility=await this.ownedFacility(ownerId,facilityId);const service=await this.services.findOne({where:{id:serviceId,facilityId:facility.id,isActive:true}});if(!service)throw new NotFoundException('الخدمة غير موجودة أو متوقفة');return this.weeklyRules.find({where:{ownerType:WeeklyScheduleOwnerType.FACILITY,ownerId:facility.id,serviceId,isActive:true},order:{weekday:'ASC',startTime:'ASC'}});}
  async servicesFor(facilityId:string) {
@@ -77,7 +102,7 @@ export class FacilitiesService {
  }
  async addService(ownerId:string,facilityId:string,dto:CreateFacilityServiceDto) {
   const facility=await this.ownedFacility(ownerId,facilityId);
-  return this.services.save(this.services.create({facilityId:facility.id,...dto,priceIqd:dto.priceIqd??null,expectedDurationMinutes:dto.expectedDurationMinutes??30,isActive:true}));
+  return this.services.save(this.services.create({facilityId:facility.id,...dto,category:dto.category??'other',priceIqd:dto.priceIqd??null,expectedDurationMinutes:dto.expectedDurationMinutes??30,isActive:true}));
  }
  async updateService(ownerId:string,facilityId:string,serviceId:string,dto:UpdateFacilityServiceDto) {
   const facility=await this.ownedFacility(ownerId,facilityId);

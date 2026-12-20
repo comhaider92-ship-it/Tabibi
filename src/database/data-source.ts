@@ -15,6 +15,7 @@ import { AppointmentReminder } from '../notifications/appointment-reminder.entit
 import { DoctorRating } from '../ratings/rating.entity';
 import { MedicalFacility } from '../facilities/facility.entity';
 import { FacilityService } from '../facilities/facility-service.entity';
+import { FacilityPractitioner } from '../facilities/facility-practitioner.entity';
 import { FacilityBooking } from '../facilities/facility-booking.entity';
 import { FacilityAvailabilitySlot } from '../facilities/facility-slot.entity';
 import { WeeklyScheduleRule } from '../scheduling/weekly-schedule.entity';
@@ -36,6 +37,6 @@ import { MedicalClinicalReport } from '../medical-records/medical-clinical-repor
 export default new DataSource({
  type:'postgres', host:process.env.DATABASE_HOST??'localhost', port:Number(process.env.DATABASE_PORT??5432),
  username:process.env.DATABASE_USER??'postgres', password:process.env.DATABASE_PASSWORD??'',
- database:process.env.DATABASE_NAME??'tabibi', entities:[User,Appointment,AppointmentStatusHistory,AuthOtp,LoginSecurityEvent,AuthSession,DoctorProfile,AvailabilitySlot,Notification,NotificationDeviceToken,NotificationPreference,AppointmentReminder,DoctorRating,MedicalFacility,FacilityService,FacilityBooking,FacilityAvailabilitySlot,WeeklyScheduleRule,ScheduleException,DoctorSubscription,OwnerAuditLog,Advertisement,BookingMessage,BookingConversationMute,BookingMessageReport,UploadAsset,MedicalRecord,MedicalRecordAccessLog,MedicalRecordAttachment,MedicalRecordShareConsent,MedicalPrescription,MedicalLabResult,MedicalClinicalReport],
+ database:process.env.DATABASE_NAME??'tabibi', entities:[User,Appointment,AppointmentStatusHistory,AuthOtp,LoginSecurityEvent,AuthSession,DoctorProfile,AvailabilitySlot,Notification,NotificationDeviceToken,NotificationPreference,AppointmentReminder,DoctorRating,MedicalFacility,FacilityPractitioner,FacilityService,FacilityBooking,FacilityAvailabilitySlot,WeeklyScheduleRule,ScheduleException,DoctorSubscription,OwnerAuditLog,Advertisement,BookingMessage,BookingConversationMute,BookingMessageReport,UploadAsset,MedicalRecord,MedicalRecordAccessLog,MedicalRecordAttachment,MedicalRecordShareConsent,MedicalPrescription,MedicalLabResult,MedicalClinicalReport],
  migrations:['src/database/migrations/*.ts'], synchronize:false,
 });

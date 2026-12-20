@@ -3,7 +3,7 @@ import { Alert, Image, Text, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Action, Heading, Body, Item, Loading } from '../components/UI';
 import { api } from '../api/client';
-export function DetailScreen({item,kind,onBook}:{item:any;kind:'doctors'|'facilities';onBook:()=>void}){
+export function DetailScreen({item,kind,onBook}:{item:any;kind:'doctors'|'facilities';onBook:(practitioner?:any)=>void}){
  const [detail,setDetail]=useState<any>(item||{});const [services,setServices]=useState<any[]>([]);const [practitioners,setPractitioners]=useState<any[]>([]);const [chosenPractitioner,setChosenPractitioner]=useState<any>(null);const [busy,setBusy]=useState(true);
  useEffect(()=>{let alive=true;setDetail(item||{});setServices([]);setPractitioners([]);setChosenPractitioner(null);setBusy(true);const load=async()=>{try{if(kind==='doctors'){const full=await api.doctor(item.id);if(alive)setDetail(full);}else{const [list,doctors]=await Promise.all([api.facilityServices(item.id),api.facilityPractitioners(item.id)]);if(alive){setServices(Array.isArray(list)?list:[]);setPractitioners(Array.isArray(doctors)?doctors:[]);}}}catch(e){if(alive)Alert.alert('تعذر تحميل بعض التفاصيل',e instanceof Error?e.message:'سيتم عرض المعلومات المتاحة.');}finally{if(alive)setBusy(false);}};if(item?.id)load();else setBusy(false);return()=>{alive=false;};},[item?.id,kind]);
  const name=detail.fullName||detail.name||'التفاصيل';

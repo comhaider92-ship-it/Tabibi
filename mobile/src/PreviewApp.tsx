@@ -1,5 +1,5 @@
-import React,{useState} from 'react';
-import {Alert,Text,View,Pressable,ScrollView} from 'react-native';
+import React,{useEffect,useState} from 'react';
+import {Alert,BackHandler,Text,View,Pressable,ScrollView} from 'react-native';
 import {Screen} from './components/Screen';
 import {Action,Body,Field,Heading,Item,Panel,Pill} from './components/UI';
 import {MEDICAL_SPECIALTIES} from './medical/medicalSpecialties';
@@ -16,6 +16,7 @@ export function PreviewApp(){
  const [patientName,setPatientName]=useState('علي محمد'); const [facilityApproved,setFacilityApproved]=useState(false); const [doctorApproved,setDoctorApproved]=useState(false);
  const [subscriptionApproved,setSubscriptionApproved]=useState(false); const [workDays,setWorkDays]=useState<string[]>(['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس']); const [adTitle,setAdTitle]=useState('إعلان تجريبي: مركز الحياة الطبي');
  const go=(p:string)=>{setHistory(h=>[...h,page]);setPage(p);}; const back=()=>{if(history.length){setPage(history[history.length-1]);setHistory(h=>h.slice(0,-1));}else if(page!=='home')setPage('home');else setRole(null);};
+ useEffect(()=>{const subscription=BackHandler.addEventListener('hardwareBackPress',()=>{if(!role)return false;back();return true;});return()=>subscription.remove();},[role,page,history]);
  const title=role==='patient'?'بوابة المريض':role==='doctor'?'بوابة الطبيب':'لوحة المالك';
  const button=(label:string,fn:()=>void)=><Action title={label} onPress={fn}/>;
  const note=(s:string)=><Panel><Text style={{textAlign:'right',color:C.ink,lineHeight:25}}>{s}</Text></Panel>;

@@ -96,6 +96,7 @@ export const api = {
   addFacilityPractitioner: (id:string,data:any) => request<any>(`/facilities/owner/${id}/doctors`,{method:'POST',body:JSON.stringify(data)}),
   updateFacilityPractitioner: (id:string,doctorId:string,data:any) => request<any>(`/facilities/owner/${id}/doctors/${doctorId}`,{method:'PATCH',body:JSON.stringify(data)}),
   facilityServices: (id:string) => request<any[]>(`/facilities/${id}/services`),
+  facilityWeeklySchedule: (id:string,serviceId:string) => request<any[]>(`/facilities/${id}/weekly-schedule${queryString({serviceId})}`),
   facilitySlots: (id:string, from:string, to:string, serviceId?:string) => request<any[]>(`/facilities/${id}/slots${queryString({from,to,serviceId})}`),
   bookFacility: (data:{facilityId:string;serviceId:string;slotId:string;patientName:string;patientPhone?:string;patientNote?:string}, key:string) => request('/facilities/bookings',{method:'POST',headers:{'Idempotency-Key':key},body:JSON.stringify(data)}),
   appointments: (page=1,limit=50,status?:string,from?:string,to?:string) => request<{items:any[];pagination?:any}>(`/appointments${queryString({page:String(page),limit:String(limit),status,from,to})}`),

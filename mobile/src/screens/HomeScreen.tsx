@@ -84,8 +84,8 @@ export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onAdTarge
      </Pressable>;
     })}
    </View>
-   <Pressable onPress={()=>setShowAllSpecialties(v=>!v)} style={({pressed})=>({backgroundColor:'#F0F6F2',borderRadius:14,paddingVertical:12,paddingHorizontal:14,marginTop:2,marginBottom:10,borderWidth:1,borderColor:'#DCE9E1',alignItems:'center',opacity:pressed?0.8:1})}>
-    <Text style={{fontSize:12,color:'#2D7771',fontWeight:'900'}}>{showAllSpecialties?'عرض الاختصاصات الرئيسية ↑':'عرض جميع الاختصاصات الـ 38 ↓'}</Text>
+   <Pressable onPress={()=>setShowAllSpecialties(!showAllSpecialties)} style={({pressed})=>({backgroundColor:'#F0F6F2',borderRadius:14,paddingVertical:12,paddingHorizontal:14,marginTop:2,marginBottom:10,borderWidth:1,borderColor:'#DCE9E1',alignItems:'center',opacity:pressed?0.8:1})}>
+    <Text style={{fontSize:12,color:'#2D7771',fontWeight:'900'}}>{showAllSpecialties?'إخفاء الاختصاصات الإضافية ↑':'عرض جميع الاختصاصات الـ 38 ↓'}</Text>
    </Pressable>
   </>}
   <Heading>المختبرات ومراكز الفحوصات</Heading>

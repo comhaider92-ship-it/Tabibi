@@ -12,7 +12,7 @@ const SPECIALTY_TONES = [
  {background:'#F2ECF6',border:'#E8DDED',icon:'#80618F'},
 ];
 
-export function HomeScreen({query,onQueryChange,onSearch,onBookings,onProfile,onHealthFile,onAdTarget}:{query:string;onQueryChange:(q:string)=>void;onSearch:(kind:'doctors'|'facilities',q:string)=>void;onBookings:()=>void;onProfile:()=>void;onHealthFile:()=>void;onAdTarget:(ad:any)=>void}){
+export function HomeScreen({query,onQueryChange,onSearch,onBookings,onProfile,onHealthFile,onAdTarget}:{query:string;onQueryChange:(q:string)=>void;onSearch:(kind:'doctors'|'facilities',q:string,fromSpecialty?:boolean)=>void;onBookings:()=>void;onProfile:()=>void;onHealthFile:()=>void;onAdTarget:(ad:any)=>void}){
  const [showAllSpecialties,setShowAllSpecialties]=useState(false);
  const [cats,setCats]=useState<{doctors:{code:string;name:string}[];diagnostics:{code:string;name:string}[]}|null>(null);
  const [busy,setBusy]=useState(true);
@@ -60,7 +60,7 @@ export function HomeScreen({query,onQueryChange,onSearch,onBookings,onProfile,on
    <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>
     {visibleSpecialties.map((x,i)=>{
      const tone=SPECIALTY_TONES[i%SPECIALTY_TONES.length];
-     return <Pressable key={x.name} onPress={()=>onSearch('doctors',x.name)} android_ripple={{color:'#E8F0EB'}} style={({pressed})=>({
+     return <Pressable key={x.name} onPress={()=>onSearch('doctors',x.name,true)} android_ripple={{color:'#E8F0EB'}} style={({pressed})=>({
       width:'31.7%',
       minHeight:102,
       marginBottom:9,

@@ -12,8 +12,7 @@ const SPECIALTY_TONES = [
  {background:'#F2ECF6',border:'#E8DDED',icon:'#80618F'},
 ];
 
-export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onAdTarget}:{onSearch:(kind:'doctors'|'facilities',q:string)=>void;onBookings:()=>void;onProfile:()=>void;onHealthFile:()=>void;onAdTarget:(ad:any)=>void}){
- const [q,setQ]=useState('');
+export function HomeScreen({query,onQueryChange,onSearch,onBookings,onProfile,onHealthFile,onAdTarget}:{query:string;onQueryChange:(q:string)=>void;onSearch:(kind:'doctors'|'facilities',q:string)=>void;onBookings:()=>void;onProfile:()=>void;onHealthFile:()=>void;onAdTarget:(ad:any)=>void}){
  const [showAllSpecialties,setShowAllSpecialties]=useState(false);
  const [cats,setCats]=useState<{doctors:{code:string;name:string}[];diagnostics:{code:string;name:string}[]}|null>(null);
  const [busy,setBusy]=useState(true);
@@ -46,9 +45,9 @@ export function HomeScreen({onSearch,onBookings,onProfile,onHealthFile,onAdTarge
    <Text style={{textAlign:'right',fontWeight:'800',fontSize:16,color:'#20364B',marginTop:3}}>{ad.title}</Text>
    {!!ad.description&&<Text style={{textAlign:'right',color:'#637A90',marginTop:4}}>{ad.description}</Text>}
   </Pressable>}
-  <Field value={q} onChangeText={setQ} placeholder="ابحث باسم الطبيب أو المختبر أو الخدمة" returnKeyType="search" onSubmitEditing={()=>onSearch('doctors',q)}/>
-  <Action title="بحث عن طبيب" onPress={()=>onSearch('doctors',q)}/>
-  <Action title="بحث عن مختبر أو مركز" onPress={()=>onSearch('facilities',q)}/>
+  <Field value={query} onChangeText={onQueryChange} placeholder="ابحث باسم الطبيب أو المختبر أو الخدمة" returnKeyType="search" onSubmitEditing={()=>onSearch('doctors',query)}/>
+  <Action title="بحث عن طبيب" onPress={()=>onSearch('doctors',query)}/>
+  <Action title="بحث عن مختبر أو مركز" onPress={()=>onSearch('facilities',query)}/>
   <Action title="حجوزاتي" onPress={onBookings}/>
   <Action title="ملفي الصحي" onPress={onHealthFile}/>
   <Action title="ملفي الشخصي" onPress={onProfile}/>

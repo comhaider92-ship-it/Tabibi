@@ -102,7 +102,7 @@ export class FacilitiesService {
  }
  async addService(ownerId:string,facilityId:string,dto:CreateFacilityServiceDto) {
   const facility=await this.ownedFacility(ownerId,facilityId);
-  return this.services.save(this.services.create({facilityId:facility.id,...dto,priceIqd:dto.priceIqd??null,expectedDurationMinutes:dto.expectedDurationMinutes??30,isActive:true}));
+  return this.services.save(this.services.create({facilityId:facility.id,...dto,category:dto.category??'other',priceIqd:dto.priceIqd??null,expectedDurationMinutes:dto.expectedDurationMinutes??30,isActive:true}));
  }
  async updateService(ownerId:string,facilityId:string,serviceId:string,dto:UpdateFacilityServiceDto) {
   const facility=await this.ownedFacility(ownerId,facilityId);

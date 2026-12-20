@@ -19,6 +19,7 @@ import { UpdateFacilitySlotStatusDto } from './dto/update-facility-slot-status.d
 import { UpdateFacilityServiceDto } from './dto/update-facility-service.dto';
 import { UpdateFacilityProfileDto } from './dto/update-facility-profile.dto';
 import { SaveFacilityPractitionerDto } from './dto/save-facility-practitioner.dto';
+import { UpdateFacilityPractitionerDto } from './dto/update-facility-practitioner.dto';
 
 @Controller('facilities')
 export class FacilitiesController {
@@ -34,7 +35,7 @@ export class FacilitiesController {
  @Get(':id/doctors') publicPractitioners(@Param('id',new ParseUUIDPipe()) id:string){return this.facilities.publicPractitioners(id);}
  @Get('owner/:id/doctors') @UseGuards(JwtAuthGuard,RolesGuard) @Roles(UserRole.OWNER) ownerPractitioners(@CurrentUser() u:{sub:string},@Param('id',new ParseUUIDPipe()) id:string){return this.facilities.ownerPractitioners(u.sub,id);}
  @Post('owner/:id/doctors') @UseGuards(JwtAuthGuard,RolesGuard) @Roles(UserRole.OWNER) addPractitioner(@CurrentUser() u:{sub:string},@Param('id',new ParseUUIDPipe()) id:string,@Body() dto:SaveFacilityPractitionerDto){return this.facilities.addPractitioner(u.sub,id,dto);}
- @Patch('owner/:id/doctors/:doctorId') @UseGuards(JwtAuthGuard,RolesGuard) @Roles(UserRole.OWNER) updatePractitioner(@CurrentUser() u:{sub:string},@Param('id',new ParseUUIDPipe()) id:string,@Param('doctorId',new ParseUUIDPipe()) doctorId:string,@Body() dto:SaveFacilityPractitionerDto){return this.facilities.updatePractitioner(u.sub,id,doctorId,dto);}
+ @Patch('owner/:id/doctors/:doctorId') @UseGuards(JwtAuthGuard,RolesGuard) @Roles(UserRole.OWNER) updatePractitioner(@CurrentUser() u:{sub:string},@Param('id',new ParseUUIDPipe()) id:string,@Param('doctorId',new ParseUUIDPipe()) doctorId:string,@Body() dto:UpdateFacilityPractitionerDto){return this.facilities.updatePractitioner(u.sub,id,doctorId,dto);}
  @Get(':id/services') services(@Param('id',new ParseUUIDPipe()) id:string){return this.facilities.servicesFor(id);}
  @Get(':id/weekly-schedule') weekly(@Param('id',new ParseUUIDPipe()) id:string,@Query('serviceId') serviceId?:string){return this.facilities.publicWeeklySchedule(id,serviceId);}
  @Get(':id/slots') slots(@Param('id',new ParseUUIDPipe()) id:string,@Query() filters:FacilitySlotsQueryDto){return this.facilities.publicSlots(id,filters);}

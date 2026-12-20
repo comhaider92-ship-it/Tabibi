@@ -6,6 +6,7 @@ export class FacilityService {
  @Column({type:'uuid'}) facilityId:string;
  @Column({type:'varchar',length:40}) serviceCode:string;
  @Column({type:'varchar',length:160}) name:string;
+ @Column({type:'varchar',length:24,default:'other'}) category:string;
  @Column({type:'integer',nullable:true}) priceIqd:number|null;
  @Column({type:'smallint',default:30}) expectedDurationMinutes:number;
  @Column({type:'boolean',default:true}) isActive:boolean;
